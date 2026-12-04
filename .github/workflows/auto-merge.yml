@@ -3,7 +3,9 @@ run-name: Run automatic merge if PR are from auto-deps-check
 
 on:
   pull_request_target:
-    types: [opened]
+    # The auto-deps-check workflow force-pushes to an already open PR on later
+    # runs, which only fires `synchronize`, so listen for that too.
+    types: [opened, reopened, synchronize]
 
 permissions:
   contents: write
@@ -11,44 +13,56 @@ permissions:
 
 jobs:
   auto-merge:
+    # Only merge the bot's own branch, pushed to this repository (never a fork)
+    # by the repository owner's PAT. Matching on the title alone would let anyone
+    # auto-merge a fork PR by naming it "Auto dependency fix".
     if: |
-      contains(github.event.pull_request.title, 'Auto dependency fix')
+      github.event.pull_request.title == 'Auto dependency fix' &&
+      github.event.pull_request.head.ref == 'auto-dep-fix' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == github.repository_owner
     runs-on: ubuntu-latest
     steps:
       - name: Check mergeable state
         id: mergeable
-        uses: actions/github-script@v7
+        uses: actions/github-script@v9
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
-            const pull_request_number = context.payload.pull_request.number;
-            const getPullRequest = async () =>
-                github.rest.pulls.get({
+            const pull_number = context.payload.pull_request.number;
+            // GitHub computes mergeability in the background, so `mergeable` is
+            // often null right after the PR is opened. Poll for up to a minute.
+            let pr;
+            for (let attempt = 0; attempt < 12; attempt++) {
+              ({ data: pr } = await github.rest.pulls.get({
                 owner: context.repo.owner,
                 repo: context.repo.repo,
-                pull_number: pull_request_number,
-                });
-
-            const { data: pr } = await getPullRequest();
-            const pull_request_data = pr.mergeable === null ? (await getPullRequest()).data : pr;
-
-            core.setOutput('mergeable', String(pull_request_data.mergeable));
-            core.setOutput('mergeable_state', pull_request_data.mergeable_state);
+                pull_number,
+              }));
+              if (pr.mergeable !== null) break;
+              await new Promise((resolve) => setTimeout(resolve, 5000));
+            }
+            core.info(`mergeable=${pr.mergeable} state=${pr.mergeable_state}`);
+            core.setOutput('mergeable', String(pr.mergeable));
+            core.setOutput('mergeable_state', pr.mergeable_state);
 
       - name: Auto merge Pull Request
         if: steps.mergeable.outputs.mergeable == 'true'
         uses: actions/github-script@v9
         with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          # Merge with the PAT, not GITHUB_TOKEN: a push to main made with
+          # GITHUB_TOKEN does not trigger other workflows, so ci-cd would never
+          # deploy the fix.
+          github-token: ${{ secrets.PAT_SECRET }}
           script: |
-            const pull_request_number = context.payload.pull_request.number;
             const merge_response = await github.rest.pulls.merge({
-                owner: context.repo.owner,
-                repo: context.repo.repo,
-                pull_number: pull_request_number,
-                commit_title: 'chore: auto fix vulnerabilities',
-                commit_message: 'Automated npm audit fix and dependency update',
-                merge_method: 'squash',
-              });
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              pull_number: context.payload.pull_request.number,
+              commit_title: 'chore: auto fix vulnerabilities',
+              // ci-cd only deploys when the head commit message ends with "cd:auto".
+              commit_message: 'Automated npm audit fix and dependency update cd:auto',
+              merge_method: 'squash',
+            });
             core.info(`Merge status: ${merge_response.data.merged ? 'merged' : 'not merged'}`);
             core.setOutput('merged', String(merge_response.data.merged));
