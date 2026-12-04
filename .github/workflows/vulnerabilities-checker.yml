@@ -49,22 +49,41 @@ jobs:
           echo "Audit report saved to $AUDIT_FILE"
           echo "audit-file=$AUDIT_FILE" >> $GITHUB_OUTPUT
 
+      # Only vulnerabilities at or above audit-level that `npm audit fix` can fix
+      # without a breaking (semver-major) change count as blocking. Others, such as
+      # transitive issues whose only "fix" is downgrading firebase, can't be fixed
+      # automatically and would otherwise block every deploy and re-trigger the
+      # auto update forever. They are still listed in the uploaded report.
       - name: Check for vulnerabilities
         id: check
         working-directory: ${{ inputs.working-directory }}
         run: |
-          total=$(jq '.metadata.vulnerabilities.total' ${{ steps.audit-reporting.outputs.audit-file }})
+          AUDIT_FILE="${{ steps.audit-reporting.outputs.audit-file }}"
+          total=$(jq '.metadata.vulnerabilities.total' "$AUDIT_FILE")
+          fixable=$(jq --arg level "${{ inputs.audit-level }}" '
+            {"info":0,"low":1,"moderate":2,"high":3,"critical":4} as $rank
+            | [.vulnerabilities // {} | to_entries[] | .value
+               | select($rank[.severity] >= $rank[$level])
+               | select(.fixAvailable == true
+                        or ((.fixAvailable | type) == "object" and .fixAvailable.isSemVerMajor == false))]
+            | length' "$AUDIT_FILE")
           echo "Total vulnerabilities found: $total"
+          echo "Vulnerabilities at or above '${{ inputs.audit-level }}' with a non-breaking fix: $fixable"
 
           if [ "$total" -gt 0 ]; then
+            echo "has_report=true" >> $GITHUB_OUTPUT
+          else
+            echo "has_report=false" >> $GITHUB_OUTPUT
+          fi
+
+          if [ "$fixable" -gt 0 ]; then
             echo "vulnerabilities=true" >> $GITHUB_OUTPUT
           else
             echo "vulnerabilities=false" >> $GITHUB_OUTPUT
           fi
-          echo $GITHUB_OUTPUT
 
       - name: Upload audit report
-        if: steps.check.outputs.vulnerabilities == 'true'
+        if: steps.check.outputs.has_report == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: npm-audit-report-${{ inputs.working-directory }}
@@ -73,5 +92,5 @@ jobs:
       - name: Fail if vulnerabilities found
         if: steps.check.outputs.vulnerabilities == 'true' && inputs.source != 'auto-check'
         run: |
-          echo "❌ Vulnerabilities found."
+          echo "❌ Vulnerabilities with a non-breaking fix found. Run npm audit fix."
           exit 1

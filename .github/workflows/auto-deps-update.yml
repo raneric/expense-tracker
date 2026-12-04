@@ -1,5 +1,5 @@
 name: auto-deps-update
-run-name: Login to a container registry, build and push image
+run-name: Run npm audit fix and open a dependency fix PR
 on:
   workflow_call:
     inputs:
@@ -63,6 +63,30 @@ jobs:
         if: steps.changes.outputs.is_deps_updated == 'true'
         run: |
           npm run build
+
+      # The PR must be pushed with a personal access token (PAT), not GITHUB_TOKEN:
+      # events created by GITHUB_TOKEN don't trigger other workflows, so the
+      # auto-merge workflow would never run. Fail early with a clear message when
+      # the token is missing, expired or revoked, instead of the cryptic
+      # "could not read Username for 'https://github.com'" git error.
+      - name: Check PAT is valid
+        if: steps.changes.outputs.is_deps_updated == 'true'
+        env:
+          PAT: ${{ secrets.PAT }}
+        run: |
+          if [ -z "$PAT" ]; then
+            echo "::error::The PAT_SECRET repository secret is empty or not set."
+            exit 1
+          fi
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H "Authorization: Bearer $PAT" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${{ github.repository }}")
+          if [ "$status" != "200" ]; then
+            echo "::error::GitHub rejected PAT_SECRET (HTTP $status). The token is probably expired or revoked. Create a new one with Contents and Pull requests read/write access to this repository and update the PAT_SECRET secret."
+            exit 1
+          fi
+          echo "PAT_SECRET is valid."
 
       - name: Create Pull Request
         if: steps.changes.outputs.is_deps_updated == 'true'
