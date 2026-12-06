@@ -93,7 +93,7 @@ export const SavingProvider = ({ children }: PropsWithChildren) => {
    */
   useEffect(() => {
     void load();
-  }, [load, state.filter]);
+  }, [load]);
 
   const values = useMemo(
     () => ({

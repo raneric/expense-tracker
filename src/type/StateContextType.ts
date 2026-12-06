@@ -28,6 +28,7 @@ export interface UserContextType {
   logout: () => void;
   reauthenticate: (password: string) => Promise<boolean>;
   updateUserInfo: (userInfo: UserInfo) => Promise<boolean>;
+  sendPasswordReset: (email: string) => Promise<boolean>;
 }
 
 export interface AuthState {

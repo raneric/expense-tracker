@@ -4,6 +4,7 @@ import {
   signOut,
   reauthenticateWithCredential,
   EmailAuthProvider,
+  sendPasswordResetEmail,
 } from 'firebase/auth';
 import { firebaseAuth } from '../../config/firebase';
 import type { LoginCredentials } from '../../type/AppType';
@@ -27,7 +28,10 @@ export default class FirebaseAuthProvider implements AuthProvider {
     try {
       await signOut(firebaseAuth);
     } catch (error: unknown) {
-      throw new AuthError((error as FirebaseError).message, undefined);
+      throw new AuthError(
+        (error as FirebaseError).message,
+        (error as FirebaseError).code
+      );
     }
   }
 
@@ -47,7 +51,17 @@ export default class FirebaseAuthProvider implements AuthProvider {
         authCredentials
       );
     } catch (error) {
-      throw new AuthError((error as FirebaseError).message, undefined);
+      throw new AuthError(
+        (error as FirebaseError).message,
+        (error as FirebaseError).code
+      );
     }
+  }
+
+  async sendPasswordReset(email: string) {
+    if (!email) {
+      throw new AuthError('Enter your email address first.');
+    }
+    await sendPasswordResetEmail(firebaseAuth, email);
   }
 }

@@ -59,7 +59,12 @@ export default function FinancialOverview({
           >
             Financial Overview
           </Typography>
-          <IconButton onClick={hide}>
+          <IconButton
+            onClick={hide}
+            aria-label={
+              sensitiveDataVisibility ? 'Hide amounts' : 'Show amounts'
+            }
+          >
             {sensitiveDataVisibility ? <VisibilityOff /> : <Visibility />}
           </IconButton>
         </Stack>

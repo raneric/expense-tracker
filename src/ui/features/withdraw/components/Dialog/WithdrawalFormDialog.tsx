@@ -20,15 +20,14 @@ import AddIcon from '@mui/icons-material/Add';
 import { useCallback, useMemo, useState } from 'react';
 import type { Withdrawal, WithdrawalDetail } from '../../../../../type/AppType';
 import type { WithdrawalDialogFormProps } from '../../../../../type/PropsType';
-import { initialWithdrawal } from '../../../../../utils/Const';
+import { createInitialWithdrawal } from '../../../../../utils/Const';
+import { useOnDialogOpen } from '../../../../../hooks/useOnDialogOpen';
 import DialogHeader from '../../../shared/Dialog/DialogHeader';
 import {
   formatDateForInput,
   isFutureDate,
   parseDateInput,
 } from '../../../../../utils/validationUtilities';
-
-const INITIAL_WITHDRAWAL: Withdrawal = initialWithdrawal;
 
 const EMPTY_DETAIL: WithdrawalDetail = { reason: '', price: 0 };
 
@@ -63,13 +62,21 @@ export default function WithdrawalFormDialog({
   onSubmit,
   submitInProgress,
 }: WithdrawalDialogFormProps) {
-  const [formData, setFormData] = useState<Withdrawal>(() => ({
-    ...initialWithdrawal,
+  const buildFormData = (): Withdrawal => ({
+    ...createInitialWithdrawal(),
     ...initialData,
     details: initialData?.details ?? [],
-  }));
+  });
+
+  const [formData, setFormData] = useState<Withdrawal>(buildFormData);
 
   const [activeTab, setActiveTab] = useState(0);
+
+  // Start from fresh data (today's date for a new withdrawal) on every open
+  useOnDialogOpen(isOpen, () => {
+    setFormData(buildFormData());
+    setActiveTab(0);
+  });
 
   const errors = useMemo(() => {
     return {
@@ -158,7 +165,7 @@ export default function WithdrawalFormDialog({
   }, []);
 
   const resetForm = useCallback(() => {
-    setFormData(INITIAL_WITHDRAWAL);
+    setFormData(createInitialWithdrawal());
     setActiveTab(0);
   }, []);
 

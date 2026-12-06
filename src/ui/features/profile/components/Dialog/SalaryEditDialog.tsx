@@ -10,13 +10,18 @@ import {
 import { useCallback, useState } from 'react';
 import type { DialogFormProps } from '../../../../../type/PropsType';
 import DialogHeader from '../../../shared/Dialog/DialogHeader';
+import { useOnDialogOpen } from '../../../../../hooks/useOnDialogOpen';
 
 export default function SalaryEditDialog({
   isOpen,
   onClose,
   onSubmit,
+  initialData,
 }: DialogFormProps<number>) {
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState(initialData ?? 0);
+
+  // Show the current salary each time the dialog opens
+  useOnDialogOpen(isOpen, () => setAmount(initialData ?? 0));
   const [isLoading, setIsLoading] = useState(false);
 
   const handleAmountChange = useCallback((value: string) => {

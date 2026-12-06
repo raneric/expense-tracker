@@ -6,7 +6,7 @@ import { useWithdrawalHistory } from '../../../hooks/useWithdrawalHistory';
 import useWithdrawalPagination from '../../../hooks/useWithdrawalPagination';
 import useWithdrawalSubmit from '../../../hooks/useWithdrawalSubmit';
 import type { SpeedDialActionElement } from '../../../type/PropsType';
-import { initialWithdrawal } from '../../../utils/Const';
+import { createInitialWithdrawal } from '../../../utils/Const';
 import AppSpeedDial from '../shared/SpeedDial/AppSpeedDial';
 import ListSkeleton from './components/List/ListSkeleton';
 import WithdrawalList from './components/List/WithdrawalList';
@@ -84,10 +84,13 @@ export default function WithdrawalHistory() {
 
   const isFormDialogOpen = isCreate || isEdit;
 
-  const formInitialData = isEdit ? dialog.withdrawal : initialWithdrawal;
+  const formInitialData = isEdit
+    ? dialog.withdrawal
+    : createInitialWithdrawal();
 
   return (
     <Stack spacing={2}>
+      <title>Withdrawals · Expense Tracker</title>
       <SectionTitle>
         <Title
           displayText="Withdrawal Activities"
@@ -118,9 +121,7 @@ export default function WithdrawalHistory() {
                 columnNumber={5}
               />
             ) : (
-
               <WithdrawalTableBody withdrawals={currentPage} />
-
             )}
           </WithdrawalTable>
         ) : withdrawalState.isLoading ? (
@@ -153,6 +154,6 @@ export default function WithdrawalHistory() {
         message={confirmationMessage}
       />
       <AppSpeedDial elements={speedDialAction} />
-    </Stack >
+    </Stack>
   );
 }

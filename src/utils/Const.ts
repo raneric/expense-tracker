@@ -19,14 +19,18 @@ export const REPOSITORY_LIST = {
 export const DRAWER_COLLAPSED_WIDTH = 72;
 export const DRAWER_NORMAL_WIDTH = 240;
 
-export const initialWithdrawal: Withdrawal = {
+/**
+ * Returns an empty withdrawal dated now. A function rather than a constant,
+ * so the default date is today even if the app has been open for days.
+ */
+export const createInitialWithdrawal = (): Withdrawal => ({
   reasons: [],
   date: new Date(),
   amount: 0,
   location: '',
   isForecast: false,
   details: [],
-};
+});
 
 export const gradientBackground = `
   radial-gradient(

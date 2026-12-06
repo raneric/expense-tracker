@@ -102,6 +102,7 @@ export default function GasStatus() {
               </Box>
               <IconButton
                 size="large"
+                aria-label="Log a new gas bottle"
                 onClick={() => setIsDialogOpen(true)}
                 sx={{
                   boxShadow: 'rgba(0, 0, 0, 0.1) 0px 4px 12px',

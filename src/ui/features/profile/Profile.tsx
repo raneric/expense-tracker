@@ -67,12 +67,13 @@ export default function Profile() {
 
   return (
     <>
+      <title>Profile · Expense Tracker</title>
       <SalaryEditDialog
         isOpen={editDialog}
         onClose={() => {
           setEditDialog(false);
         }}
-        initialData={0}
+        initialData={state.profile?.salary ?? 0}
         onSubmit={handleSalaryUpdate}
       />
       <PasswordConfirmationDialog
