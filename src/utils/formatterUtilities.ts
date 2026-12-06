@@ -60,24 +60,3 @@ export function toLocalMgCurrencyCompact(amount: number): string {
 export function formatStringDate(date: string): string {
   return new Date(date).toDateString();
 }
-
-/**
- * Formats a Date or date string into the ISO date format
- * expected by HTML date inputs (YYYY-MM-DD).
- *
- * Returns an empty string when no value is provided.
- *
- * Examples:
- * - Date("2025-03-15") → "2025-03-15"
- * - "2025-03-15T10:00:00Z" → "2025-03-15"
- *
- * @param value Date value to format.
- * @returns ISO date string (YYYY-MM-DD) or empty string.
- */
-export function formatDateInput(value?: string | Date): string {
-  if (!value) return '';
-
-  const date = value instanceof Date ? value : new Date(value);
-
-  return date.toISOString().split('T')[0];
-}

@@ -19,7 +19,11 @@ import {
   getCurrentWeekFilterRange,
   getPreviousWeekFilterRange,
 } from '../../../../utils/dataGeneratorUtilities';
-import { formatDateInput } from '../../../../utils/formatterUtilities';
+import {
+  formatDateForInput,
+  parseDateInput,
+} from '../../../../utils/validationUtilities';
+import dayjs from 'dayjs';
 import DialogHeader from './DialogHeader';
 
 type Period = 'month' | 'week';
@@ -96,7 +100,17 @@ export default function FilterDialog({ isOpen, onClose }: DialogProps) {
   const handleDateChange =
     (field: 'startDate' | 'endDate') =>
     (event: React.ChangeEvent<HTMLInputElement>) => {
-      updateFilter({ [field]: new Date(event.target.value), type: 'custom' });
+      if (!event.target.value) return;
+
+      const day = dayjs(parseDateInput(event.target.value));
+      // Include the whole selected day: from 00:00 on the start date up to
+      // 23:59:59.999 on the end date, in the user's time zone.
+      const date =
+        field === 'startDate'
+          ? day.startOf('day').toDate()
+          : day.endOf('day').toDate();
+
+      updateFilter({ [field]: date, type: 'custom' });
     };
 
   const filterOptions =
@@ -151,7 +165,7 @@ export default function FilterDialog({ isOpen, onClose }: DialogProps) {
           disabled={!isCustom}
           label="Start Date"
           type="date"
-          value={formatDateInput(filter.startDate)}
+          value={formatDateForInput(filter.startDate)}
           onChange={handleDateChange('startDate')}
           fullWidth
           margin="normal"
@@ -162,7 +176,7 @@ export default function FilterDialog({ isOpen, onClose }: DialogProps) {
           disabled={!isCustom}
           label="End Date"
           type="date"
-          value={formatDateInput(filter.endDate)}
+          value={formatDateForInput(filter.endDate)}
           onChange={handleDateChange('endDate')}
           fullWidth
           margin="normal"

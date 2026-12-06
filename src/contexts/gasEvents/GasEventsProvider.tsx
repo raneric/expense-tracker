@@ -37,7 +37,7 @@
  * @param {PropsWithChildren} props - React children to be wrapped by this provider
  * @returns {JSX.Element} Provider component wrapping children with GasEventsContext
  *
- * @note All database updates during submit() are performed in parallel using Promise.all
+ * @note All database updates during submit() are committed in one atomic write batch
  * @note State transitions are immutable (uses spread operator, not mutations)
  * @note Data automatically reloads when user changes
  */

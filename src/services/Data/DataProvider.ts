@@ -47,4 +47,17 @@ export default interface DataProvider<T, Q> {
    * @returns A promise that resolves when the update is complete.
    */
   updateOne(id: string, data: T): Promise<void>;
+
+  /**
+   * Applies several creates and updates in one atomic write: either all of
+   * them are saved or none are.
+   *
+   * @param operations Entities to create, and entities to update by id.
+   */
+  commitBatch(operations: BatchOperations<T>): Promise<void>;
+}
+
+export interface BatchOperations<T> {
+  creates?: T[];
+  updates?: Array<{ id: string; data: T }>;
 }

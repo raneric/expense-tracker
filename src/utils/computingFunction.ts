@@ -1,4 +1,4 @@
-import dayjs from 'dayjs';
+import dayjs, { type Dayjs } from 'dayjs';
 import type { PeriodicAmount, Withdrawal } from '../type/AppType';
 import isoWeek from 'dayjs/plugin/isoWeek';
 dayjs.extend(isoWeek);
@@ -9,8 +9,17 @@ export const calculateSaving = (
 ): number => {
   const total =
     dataset.length > 0 ? dataset.reduce((acc, value) => acc + value, 0) : 0;
-  return salary && total ? salary - total : 0;
+  return salary ? salary - total : 0;
 };
+
+/**
+ * Builds a short label for a Monday-to-Sunday week, e.g. "Dec 1 – 7" or,
+ * when the week spans two months, "Dec 29 – Jan 4".
+ */
+export function formatWeekLabel(start: Dayjs, end: Dayjs): string {
+  const endFormat = start.isSame(end, 'month') ? 'D' : 'MMM D';
+  return `${start.format('MMM D')} – ${end.format(endFormat)}`;
+}
 
 export function getWeeklyAmounts(withdrawals: Withdrawal[]): PeriodicAmount[] {
   const weeks = new Map<string, PeriodicAmount>();
@@ -26,7 +35,7 @@ export function getWeeklyAmounts(withdrawals: Withdrawal[]): PeriodicAmount[] {
 
     if (!weeks.has(key)) {
       weeks.set(key, {
-        label: `${endOfWeek.format('MMMM')} ${startOfWeek.format('DD')} to ${endOfWeek.format('DD')}`,
+        label: formatWeekLabel(startOfWeek, endOfWeek),
         amount: 0,
       });
     }

@@ -5,6 +5,8 @@ import { useSnackbarContext } from '../contexts/snackbar/SnackbarContext';
 import { RepositoryRegistry } from '../repositories/RepositoryRegistry';
 import type { GasEvent, GasFormDialogData } from '../type/AppType';
 import { REPOSITORY_LIST } from '../utils/Const';
+import { getErrorMessage } from '../utils/errorFunctions';
+import type GasEventsRepository from '../repositories/gasEvents/GasEventsRepository';
 
 /**
  * Custom hook for handling gas event submission logic and state transitions.
@@ -15,7 +17,7 @@ import { REPOSITORY_LIST } from '../utils/Const';
  * - Creates a new 'current' event
  * - Calculates total days between start and end dates
  *
- * All database operations are performed in parallel using Promise.all for efficiency.
+ * All database operations are committed together in one atomic write batch.
  *
  * @returns {Function} A memoized callback that accepts:
  *   - {GasFormDialogData} data - Form data containing date and price for the new gas event
@@ -32,72 +34,65 @@ import { REPOSITORY_LIST } from '../utils/Const';
  * @throws Catches errors and displays them via snackbar, returns false instead of throwing
  *
  * @note Uses immutable updates (spread operator) to avoid direct state mutations
- * @note All state transitions happen atomically via Promise.all
+ * @note All state transitions happen atomically via a Firestore write batch
  */
 export function useGasEventSubmit() {
   const { state } = useUserContext();
   const { show } = useSnackbarContext();
 
   const gasEventsRepository = useMemo(
-    () => RepositoryRegistry.get(REPOSITORY_LIST.GasEvent),
+    () =>
+      RepositoryRegistry.get(REPOSITORY_LIST.GasEvent) as GasEventsRepository,
     []
   );
 
   return useCallback(
     async (data: GasFormDialogData, allEvents: GasEvent[]) => {
+      if (!state.user) {
+        show('User not authenticated', 'error');
+        return false;
+      }
+
       try {
         const previousGas = allEvents.find((e) => e.type === 'previous');
         const currentGas = allEvents.find((e) => e.type === 'current');
 
-        // Updates promise array to handle all updates in parallel
-        const updates: Promise<void>[] = [];
+        const newGasEvent: GasEvent = {
+          startDate: data.date,
+          ownerId: state.user.id,
+          endDate: null,
+          type: 'current',
+          totalDays: 0,
+          price: data.price,
+        };
 
-        // Create new gas event
-        if (state.user) {
-          const newGasEvent: GasEvent = {
-            startDate: data.date,
-            ownerId: state.user.id,
-            endDate: null,
-            type: 'current',
-            totalDays: 0,
-            price: data.price,
-          };
-          updates.push(gasEventsRepository.createOne(newGasEvent));
-        }
+        const updates: GasEvent[] = [];
 
-        // Update previous event
+        // The previous bottle is archived
         if (previousGas) {
-          const updatedPrevious: GasEvent = {
-            ...previousGas,
-            type: 'done',
-          };
-          updates.push(gasEventsRepository.updateOne(updatedPrevious));
+          updates.push({ ...previousGas, type: 'done' });
         }
 
-        // Update current event
+        // The current bottle becomes the previous one
         if (currentGas) {
           const totalDays = dayjs(data.date).diff(
             dayjs(currentGas.startDate),
             'day'
           );
-          const updatedCurrent: GasEvent = {
+          updates.push({
             ...currentGas,
             endDate: data.date,
             type: 'previous',
             totalDays,
-          };
-          updates.push(gasEventsRepository.updateOne(updatedCurrent));
+          });
         }
 
-        await Promise.all(updates);
+        // All three writes succeed or fail together
+        await gasEventsRepository.commitTransition([newGasEvent], updates);
         show('Gas event created successfully', 'success');
         return true;
       } catch (error) {
-        const message =
-          error instanceof Error
-            ? error.message
-            : 'An unexpected error occurred';
-        show(message, 'error');
+        show(getErrorMessage(error), 'error');
         return false;
       }
     },

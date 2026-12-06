@@ -76,13 +76,17 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
 
   const loaduserInfo = useCallback(
     async (id: string) => {
-      const userInfo = await userInfoRepo.getByUnique(id);
-      dispatch({
-        type: 'LOAD_PROFILE',
-        payload: userInfo,
-      });
+      try {
+        const userInfo = await userInfoRepo.getByUnique(id);
+        dispatch({
+          type: 'LOAD_PROFILE',
+          payload: userInfo,
+        });
+      } catch (error: unknown) {
+        show(`Couldn't load your profile: ${getErrorMessage(error)}`, 'error');
+      }
     },
-    [userInfoRepo]
+    [userInfoRepo, show]
   );
 
   useEffect(() => {
@@ -107,7 +111,7 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
 
   useEffect(() => {
     if (!state.user) return;
-    loaduserInfo(state.user!.id);
+    void loaduserInfo(state.user.id);
   }, [state.user, userInfoRepo, loaduserInfo]);
 
   const login = async (credentials: LoginCredentials) => {
