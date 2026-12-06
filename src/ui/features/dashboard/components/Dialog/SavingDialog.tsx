@@ -14,16 +14,21 @@ import {
   parseDateInput,
 } from '../../../../../utils/validationUtilities';
 import DialogHeader from '../../../shared/Dialog/DialogHeader';
+import { useOnDialogOpen } from '../../../../../hooks/useOnDialogOpen';
+
+const createInitialSaving = (): Partial<Saving> => ({
+  amount: 0,
+  month: new Date(),
+});
 
 export default function SavingDialog({
   isOpen,
   onClose,
 }: Omit<DialogFormProps<Partial<Saving>>, 'initialData' | 'onSubmit'>) {
   const { createSaving, submitInProgress } = useSavingSubmit();
-  const [saving, setSaving] = useState<Partial<Saving>>({
-    amount: 0,
-    month: new Date(),
-  });
+  const [saving, setSaving] = useState<Partial<Saving>>(createInitialSaving);
+
+  useOnDialogOpen(isOpen, () => setSaving(createInitialSaving()));
 
   const handleAmountChange = useCallback((value: string) => {
     const parsed = parseFloat(value);

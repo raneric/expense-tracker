@@ -114,73 +114,106 @@ export const UserProvider = ({ children }: PropsWithChildren) => {
     void loaduserInfo(state.user.id);
   }, [state.user, userInfoRepo, loaduserInfo]);
 
-  const login = async (credentials: LoginCredentials) => {
-    dispatch({ type: 'LOGIN_START' });
-    try {
-      const user = await authProvider.signIn(credentials);
-      dispatch({ type: 'LOGIN_SUCCESS', payload: user });
-      show('Successfully logged in', 'success');
-    } catch (error: unknown) {
-      const errorMessage = getErrorMessage(error);
-      dispatch({
-        type: 'LOGIN_FAILURE',
-        payload: errorMessage,
-      });
-      show(errorMessage, 'error');
-    }
-  };
+  const login = useCallback(
+    async (credentials: LoginCredentials) => {
+      dispatch({ type: 'LOGIN_START' });
+      try {
+        const user = await authProvider.signIn(credentials);
+        dispatch({ type: 'LOGIN_SUCCESS', payload: user });
+        show('Successfully logged in', 'success');
+      } catch (error: unknown) {
+        const errorMessage = getErrorMessage(error);
+        dispatch({
+          type: 'LOGIN_FAILURE',
+          payload: errorMessage,
+        });
+        show(errorMessage, 'error');
+      }
+    },
+    [authProvider, show]
+  );
 
-  const logout = async () => {
+  const logout = useCallback(async () => {
     try {
       await authProvider.logout();
       dispatch({ type: 'LOGOUT' });
     } catch (error: unknown) {
       show(getErrorMessage(error), 'error');
     }
-  };
+  }, [authProvider, show]);
 
-  const reauthenticate = async (password: string): Promise<boolean> => {
-    const user = state.user;
+  const reauthenticate = useCallback(
+    async (password: string): Promise<boolean> => {
+      const user = state.user;
 
-    if (!user) {
-      show("User can't be null", 'error');
-      return false;
-    }
+      if (!user) {
+        show("User can't be null", 'error');
+        return false;
+      }
 
-    dispatch({ type: 'LOGIN_START' });
+      dispatch({ type: 'LOGIN_START' });
 
-    try {
-      await authProvider.reauthenticate({
-        email: user.email,
-        password,
-      });
+      try {
+        await authProvider.reauthenticate({
+          email: user.email,
+          password,
+        });
 
-      return true;
-    } catch (error) {
-      show(getErrorMessage(error), 'error');
-      return false;
-    } finally {
-      dispatch({ type: 'LOADING_DONE' });
-    }
-  };
-
-  const updateUserInfo = async (userInfo: UserInfo) => {
-    try {
-      await userInfoRepo.updateOne(userInfo);
-      await loaduserInfo(userInfo.id);
-      show('User Info updated', 'success');
-      return true;
-    } catch (error) {
-      show(getErrorMessage(error), 'error');
-      return false;
-    }
-  };
-
-  return (
-    <UserContext.Provider
-      value={{ state, dispatch, login, logout, reauthenticate, updateUserInfo }}
-    >
-      {children}
-    </UserContext.Provider>
+        return true;
+      } catch (error) {
+        show(getErrorMessage(error), 'error');
+        return false;
+      } finally {
+        dispatch({ type: 'LOADING_DONE' });
+      }
+    },
+    [state.user, authProvider, show]
   );
+
+  const updateUserInfo = useCallback(
+    async (userInfo: UserInfo) => {
+      try {
+        await userInfoRepo.updateOne(userInfo);
+        await loaduserInfo(userInfo.id);
+        show('User Info updated', 'success');
+        return true;
+      } catch (error) {
+        show(getErrorMessage(error), 'error');
+        return false;
+      }
+    },
+    [userInfoRepo, loaduserInfo, show]
+  );
+
+  const sendPasswordReset = useCallback(
+    async (email: string): Promise<boolean> => {
+      try {
+        await authProvider.sendPasswordReset(email);
+        show(
+          `If an account exists for ${email}, a password reset link is on its way.`,
+          'success'
+        );
+        return true;
+      } catch (error) {
+        show(getErrorMessage(error), 'error');
+        return false;
+      }
+    },
+    [authProvider, show]
+  );
+
+  const value = useMemo(
+    () => ({
+      state,
+      dispatch,
+      login,
+      logout,
+      reauthenticate,
+      updateUserInfo,
+      sendPasswordReset,
+    }),
+    [state, login, logout, reauthenticate, updateUserInfo, sendPasswordReset]
+  );
+
+  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
 };

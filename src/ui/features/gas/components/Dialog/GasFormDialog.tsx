@@ -11,23 +11,27 @@ import { useCallback, useMemo, useState } from 'react';
 import type { GasFormDialogData } from '../../../../../type/AppType';
 import type { GasEventDialogProps } from '../../../../../type/PropsType';
 import DialogHeader from '../../../shared/Dialog/DialogHeader';
+import { useOnDialogOpen } from '../../../../../hooks/useOnDialogOpen';
 import {
   formatDateForInput,
   isFutureDate,
   parseDateInput,
 } from '../../../../../utils/validationUtilities';
 
-const INITIAL_FORM: GasFormDialogData = {
+const createInitialForm = (): GasFormDialogData => ({
   date: new Date(),
   price: 0,
-};
+});
 
 export default function GasFormDialog({
   isOpen,
   onClose,
   onSubmit,
 }: GasEventDialogProps) {
-  const [formData, setFormData] = useState<GasFormDialogData>(INITIAL_FORM);
+  const [formData, setFormData] =
+    useState<GasFormDialogData>(createInitialForm);
+
+  useOnDialogOpen(isOpen, () => setFormData(createInitialForm()));
 
   const errors = useMemo(() => {
     return {
@@ -56,7 +60,7 @@ export default function GasFormDialog({
   }, []);
 
   const handleReset = useCallback(() => {
-    setFormData(INITIAL_FORM);
+    setFormData(createInitialForm());
   }, []);
 
   const handleSubmit = useCallback(() => {

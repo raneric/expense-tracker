@@ -65,6 +65,7 @@ export default function Dashboard() {
 
   return (
     <>
+      <title>Dashboard · Expense Tracker</title>
       <SavingDialog
         isOpen={savingDialogIsOpen}
         onClose={() => setSavingDialogIsOpen(false)}

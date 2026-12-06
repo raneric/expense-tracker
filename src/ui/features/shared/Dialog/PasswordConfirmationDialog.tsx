@@ -22,8 +22,6 @@ export default function PasswordConfirmationDialog({
   const { state } = useUserContext();
 
   const handleConfirm = useCallback(async () => {
-    console.log('called');
-
     const validationResult = await onSubmit(password);
     setPassword('');
     if (!validationResult) {

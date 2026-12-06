@@ -1,4 +1,5 @@
-import { Box } from '@mui/material';
+import { Box, LinearProgress } from '@mui/material';
+import { Suspense } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import { useUserContext } from '../../contexts/auth/UserContext';
 import { WithdrawalProvider } from '../../contexts/withdrawalsRetrieval/WithdrawalProvider';
@@ -64,7 +65,11 @@ export default function Main() {
           >
             <WithdrawalProvider>
               <SavingProvider>
-                <Outlet />
+                <Suspense
+                  fallback={<LinearProgress aria-label="Loading page" />}
+                >
+                  <Outlet />
+                </Suspense>
               </SavingProvider>
             </WithdrawalProvider>
           </Box>

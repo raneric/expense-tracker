@@ -1,5 +1,7 @@
 import {
+  Button,
   Dialog,
+  DialogActions,
   DialogContent,
   Divider,
   FormControl,
@@ -25,6 +27,8 @@ import {
 } from '../../../../utils/validationUtilities';
 import dayjs from 'dayjs';
 import DialogHeader from './DialogHeader';
+import { useState } from 'react';
+import { useOnDialogOpen } from '../../../../hooks/useOnDialogOpen';
 
 type Period = 'month' | 'week';
 
@@ -51,6 +55,28 @@ export default function FilterDialog({ isOpen, onClose }: DialogProps) {
   const { filter } = state;
   const isCustom = filter.type === 'custom';
   const period = resolvePeriod(filter.type);
+
+  // Custom dates are edited locally and applied with one query on "Apply",
+  // instead of querying Firestore on every change of a date field.
+  const [draft, setDraft] = useState({
+    startDate: formatDateForInput(filter.startDate),
+    endDate: formatDateForInput(filter.endDate),
+  });
+
+  useOnDialogOpen(isOpen, () =>
+    setDraft({
+      startDate: formatDateForInput(filter.startDate),
+      endDate: formatDateForInput(filter.endDate),
+    })
+  );
+
+  const draftIsComplete = Boolean(draft.startDate && draft.endDate);
+  const draftIsReversed = draftIsComplete && draft.endDate < draft.startDate;
+  const draftIsUnchanged =
+    draft.startDate === formatDateForInput(filter.startDate) &&
+    draft.endDate === formatDateForInput(filter.endDate);
+  const canApply =
+    isCustom && draftIsComplete && !draftIsReversed && !draftIsUnchanged;
 
   const updateFilter = async (updatedFields: Partial<typeof filter>) => {
     await filterBy({ ...filter, ...updatedFields });
@@ -100,18 +126,22 @@ export default function FilterDialog({ isOpen, onClose }: DialogProps) {
   const handleDateChange =
     (field: 'startDate' | 'endDate') =>
     (event: React.ChangeEvent<HTMLInputElement>) => {
-      if (!event.target.value) return;
-
-      const day = dayjs(parseDateInput(event.target.value));
-      // Include the whole selected day: from 00:00 on the start date up to
-      // 23:59:59.999 on the end date, in the user's time zone.
-      const date =
-        field === 'startDate'
-          ? day.startOf('day').toDate()
-          : day.endOf('day').toDate();
-
-      updateFilter({ [field]: date, type: 'custom' });
+      const { value } = event.target;
+      setDraft((previous) => ({ ...previous, [field]: value }));
     };
+
+  const handleApply = async () => {
+    if (!canApply) return;
+
+    // Include the whole selected days: from 00:00 on the start date up to
+    // 23:59:59.999 on the end date, in the user's time zone.
+    await filterBy({
+      startDate: dayjs(parseDateInput(draft.startDate)).startOf('day').toDate(),
+      endDate: dayjs(parseDateInput(draft.endDate)).endOf('day').toDate(),
+      type: 'custom',
+    });
+    onClose();
+  };
 
   const filterOptions =
     period === 'month' ? monthFilterOptions : weekFilterOptions;
@@ -165,7 +195,9 @@ export default function FilterDialog({ isOpen, onClose }: DialogProps) {
           disabled={!isCustom}
           label="Start Date"
           type="date"
-          value={formatDateForInput(filter.startDate)}
+          value={
+            isCustom ? draft.startDate : formatDateForInput(filter.startDate)
+          }
           onChange={handleDateChange('startDate')}
           fullWidth
           margin="normal"
@@ -176,13 +208,31 @@ export default function FilterDialog({ isOpen, onClose }: DialogProps) {
           disabled={!isCustom}
           label="End Date"
           type="date"
-          value={formatDateForInput(filter.endDate)}
+          value={isCustom ? draft.endDate : formatDateForInput(filter.endDate)}
           onChange={handleDateChange('endDate')}
+          error={isCustom && draftIsReversed}
+          helperText={
+            isCustom && draftIsReversed
+              ? "End date can't be before the start date"
+              : undefined
+          }
           fullWidth
           margin="normal"
           slotProps={{ inputLabel: { shrink: true } }}
         />
       </DialogContent>
+      {isCustom && (
+        <DialogActions sx={{ px: 3, pb: 2 }}>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button
+            variant="contained"
+            onClick={handleApply}
+            disabled={!canApply}
+          >
+            Apply
+          </Button>
+        </DialogActions>
+      )}
     </Dialog>
   );
 }

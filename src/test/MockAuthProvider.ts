@@ -15,4 +15,7 @@ export default class MockAuthProvider implements AuthProvider {
     console.log(credentials);
   }
   async logout() {}
+  async sendPasswordReset(email: string) {
+    if (!email) throw new Error('Enter your email address first.');
+  }
 }

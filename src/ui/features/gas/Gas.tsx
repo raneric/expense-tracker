@@ -15,6 +15,7 @@ export default function Gas() {
 
   return (
     <>
+      <title>Gas · Expense Tracker</title>
       <EditFormDialog
         isOpen={isEditDialogOpen}
         onClose={() => setIsEditDialogOpen(false)}

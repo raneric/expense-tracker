@@ -111,7 +111,8 @@ const inputStyles = {
 } as const;
 
 export default function Login() {
-  const { login, state } = useUserContext();
+  const { login, state, sendPasswordReset } = useUserContext();
+  const [resetInProgress, setResetInProgress] = useState(false);
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -148,6 +149,15 @@ export default function Login() {
     setPassword(e.target.value);
   };
 
+  const handleForgotPassword = async () => {
+    validateEmail(email);
+    if (!email || !EMAIL_REGEX.test(email)) return;
+
+    setResetInProgress(true);
+    await sendPasswordReset(email);
+    setResetInProgress(false);
+  };
+
   const handleSubmit = (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     validateEmail(email);
@@ -157,6 +167,7 @@ export default function Login() {
 
   return (
     <LoginContainer>
+      <title>Sign in · Expense Tracker</title>
       <Fade
         in
         timeout={800}
@@ -193,7 +204,6 @@ export default function Login() {
             component="form"
             method="post"
             noValidate
-            autoComplete="off"
             onSubmit={handleSubmit}
             sx={{ display: 'grid', gap: 3 }}
           >
@@ -203,6 +213,7 @@ export default function Login() {
               error={!isValidEmail}
               helperText={emailErrorMessage}
               type="email"
+              autoComplete="username"
               label="Email address"
               variant="outlined"
               onChange={handleEmailChange}
@@ -230,6 +241,7 @@ export default function Login() {
               name="password"
               type={showPassword ? 'text' : 'password'}
               label="Password"
+              autoComplete="current-password"
               onChange={handlePasswordChange}
               fullWidth
               variant="outlined"
@@ -265,6 +277,18 @@ export default function Login() {
               }}
               sx={inputStyles}
             />
+
+            <Box sx={{ mt: -2, textAlign: 'right' }}>
+              <Button
+                variant="text"
+                size="small"
+                onClick={handleForgotPassword}
+                loading={resetInProgress}
+                sx={{ textTransform: 'none', fontWeight: 600 }}
+              >
+                Forgot password?
+              </Button>
+            </Box>
 
             <Button
               disabled={!isValidEmail || !password}
