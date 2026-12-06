@@ -4,7 +4,9 @@ import {
   deleteDoc,
   doc,
   getDoc,
+  getDocFromCache,
   getDocs,
+  getDocsFromCache,
   Query,
   query,
   QueryConstraint,
@@ -17,7 +19,7 @@ import { firestoreDb } from '../../config/firebase';
 import type DataProvider from './DataProvider';
 import type { BatchOperations } from './DataProvider';
 import type { DataMapper } from '../../type/AppType';
-import { withTimeout } from '../../utils/networking';
+import { withTimeout, withWriteTimeout } from '../../utils/networking';
 
 /**
  * Firestore implementation of the {@link DataProvider} contract.
@@ -61,9 +63,16 @@ export default class FirestoreDataProvider<
       dataQuery = query(this.getCollectionReference());
     }
 
-    const data = await withTimeout(getDocs(dataQuery), 10000);
-
-    return data.docs.map(this.dataMapper);
+    try {
+      const data = await withTimeout(getDocs(dataQuery), 10000);
+      return data.docs.map(this.dataMapper);
+    } catch (error) {
+      // Slow or no connection: fall back to the offline cache if it has
+      // results for this query, otherwise report the original error.
+      const cached = await getDocsFromCache(dataQuery).catch(() => null);
+      if (cached && !cached.empty) return cached.docs.map(this.dataMapper);
+      throw error;
+    }
   }
 
   /**
@@ -73,7 +82,7 @@ export default class FirestoreDataProvider<
    * @returns A promise that resolves when the document has been created.
    */
   async createOne(data: T): Promise<void> {
-    await withTimeout(addDoc(this.getCollectionReference(), data), 8000);
+    await withWriteTimeout(addDoc(this.getCollectionReference(), data), 8000);
   }
 
   /**
@@ -84,8 +93,17 @@ export default class FirestoreDataProvider<
    * @throws If the document does not exist or cannot be mapped.
    */
   async getByUnique(id: string): Promise<T> {
-    const result = await withTimeout(getDoc(this.getDocReference(id)), 5000);
-    return this.dataMapper(result);
+    const reference = this.getDocReference(id);
+
+    try {
+      const result = await withTimeout(getDoc(reference), 5000);
+      return this.dataMapper(result);
+    } catch (error) {
+      // Slow or no connection: use the cached copy if there is one.
+      const cached = await getDocFromCache(reference).catch(() => null);
+      if (cached?.exists()) return this.dataMapper(cached);
+      throw error;
+    }
   }
 
   /**
@@ -95,7 +113,7 @@ export default class FirestoreDataProvider<
    * @returns A promise that resolves when the document has been deleted.
    */
   async deleteByUnique(id: string): Promise<void> {
-    await withTimeout(deleteDoc(this.getDocReference(id)), 5000);
+    await withWriteTimeout(deleteDoc(this.getDocReference(id)), 5000);
   }
 
   /**
@@ -106,7 +124,7 @@ export default class FirestoreDataProvider<
    * @returns A promise that resolves when the document update is complete.
    */
   async updateOne(id: string, data: T): Promise<void> {
-    await withTimeout(updateDoc(this.getDocReference(id), data), 5000);
+    await withWriteTimeout(updateDoc(this.getDocReference(id), data), 5000);
   }
 
   /**
@@ -130,7 +148,7 @@ export default class FirestoreDataProvider<
       batch.update(this.getDocReference(id), data);
     });
 
-    await withTimeout(batch.commit(), 8000);
+    await withWriteTimeout(batch.commit(), 8000);
   }
 
   /**

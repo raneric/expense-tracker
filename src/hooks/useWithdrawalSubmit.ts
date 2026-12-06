@@ -42,7 +42,7 @@ const isNewWithdrawal = (withdrawal: Withdrawal) =>
 export default function useWithdrawalSubmit(closeDialog: () => void) {
   const [submitInProgress, setSubmitInProgress] = useState(false);
   const { state } = useUserContext();
-  const { load } = useWithdrawalContext();
+  const { load, rememberReasons } = useWithdrawalContext();
   const { show } = useSnackbarContext();
 
   const withdrawalRepository = useMemo(
@@ -87,9 +87,11 @@ export default function useWithdrawalSubmit(closeDialog: () => void) {
 
         if (isNew) {
           await withdrawalRepository.createOne(enrichedWithdrawal);
+          rememberReasons(enrichedWithdrawal.reasons);
           await handleSuccess('Successfully created');
         } else {
           await withdrawalRepository.updateOne(enrichedWithdrawal);
+          rememberReasons(enrichedWithdrawal.reasons);
           await handleSuccess('Successfully updated');
         }
         setSubmitInProgress(false);
@@ -100,7 +102,14 @@ export default function useWithdrawalSubmit(closeDialog: () => void) {
         return false;
       }
     },
-    [state.user, withdrawalRepository, enrichWithdrawal, handleSuccess, show]
+    [
+      state.user,
+      withdrawalRepository,
+      enrichWithdrawal,
+      handleSuccess,
+      show,
+      rememberReasons,
+    ]
   );
 
   const validateForecast = useCallback(

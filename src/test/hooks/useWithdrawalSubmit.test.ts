@@ -4,22 +4,25 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import useWithdrawalSubmit from '../../hooks/useWithdrawalSubmit';
 import type { User } from '../../type/AppType';
 
-const { createOne, updateOne, load, show, user } = vi.hoisted(() => ({
-  createOne: vi.fn(),
-  updateOne: vi.fn(),
-  load: vi.fn(),
-  show: vi.fn(),
-  user: {
-    current: { id: 'user-1', email: 'user@example.com' } as User | null,
-  },
-}));
+const { createOne, updateOne, load, rememberReasons, show, user } = vi.hoisted(
+  () => ({
+    createOne: vi.fn(),
+    rememberReasons: vi.fn(),
+    updateOne: vi.fn(),
+    load: vi.fn(),
+    show: vi.fn(),
+    user: {
+      current: { id: 'user-1', email: 'user@example.com' } as User | null,
+    },
+  })
+);
 
 vi.mock('../../contexts/auth/UserContext', () => ({
   useUserContext: () => ({ state: { user: user.current } }),
 }));
 
 vi.mock('../../contexts/withdrawalsRetrieval/WithdrawalContext', () => ({
-  useWithdrawalContext: () => ({ load }),
+  useWithdrawalContext: () => ({ load, rememberReasons }),
 }));
 
 vi.mock('../../contexts/snackbar/SnackbarContext', () => ({
@@ -41,6 +44,7 @@ describe('useWithdrawalSubmit', () => {
     createOne.mockReset();
     updateOne.mockReset();
     load.mockReset();
+    rememberReasons.mockReset();
     show.mockReset();
     createOne.mockResolvedValue(undefined);
     updateOne.mockResolvedValue(undefined);
@@ -78,6 +82,7 @@ describe('useWithdrawalSubmit', () => {
 
     expect(success).toBe(true);
     expect(show).toHaveBeenCalledWith('Successfully created', 'success');
+    expect(rememberReasons).toHaveBeenCalledWith(['Groceries']);
     expect(load).toHaveBeenCalledTimes(1);
     expect(closeDialog).toHaveBeenCalledTimes(1);
     expect(result.current.submitInProgress).toBe(false);
