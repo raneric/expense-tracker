@@ -9,7 +9,10 @@ import { useCallback, useState } from 'react';
 import useSavingSubmit from '../../../../../hooks/useSavingSubmit';
 import type { Saving } from '../../../../../type/AppType';
 import type { DialogFormProps } from '../../../../../type/PropsType';
-import { formatDateForInput } from '../../../../../utils/validationUtilities';
+import {
+  formatDateForInput,
+  parseDateInput,
+} from '../../../../../utils/validationUtilities';
 import DialogHeader from '../../../shared/Dialog/DialogHeader';
 
 export default function SavingDialog({
@@ -33,7 +36,7 @@ export default function SavingDialog({
   const handleDateChange = useCallback((value: string) => {
     setSaving((prev) => ({
       ...prev,
-      month: new Date(value),
+      month: parseDateInput(value),
     }));
   }, []);
 

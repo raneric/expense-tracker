@@ -34,6 +34,20 @@ export default class GasEventsRepository
     await this.dataProvider.deleteByUnique(unique);
   }
 
+  /**
+   * Creates and updates gas events in one atomic write, so the
+   * current/previous/done transition can never be left half-applied.
+   */
+  async commitTransition(
+    creates: GasEvent[],
+    updates: GasEvent[]
+  ): Promise<void> {
+    await this.dataProvider.commitBatch({
+      creates,
+      updates: updates.map(({ id, ...rest }) => ({ id: id!, data: rest })),
+    });
+  }
+
   async updateOne(data: GasEvent): Promise<void> {
     const { id: idToUpdate, ...rest } = data;
     await this.dataProvider.updateOne(idToUpdate!, rest);

@@ -14,6 +14,7 @@ import DialogHeader from '../../../shared/Dialog/DialogHeader';
 import {
   formatDateForInput,
   isFutureDate,
+  parseDateInput,
 } from '../../../../../utils/validationUtilities';
 
 const INITIAL_FORM: GasFormDialogData = {
@@ -41,7 +42,7 @@ export default function GasFormDialog({
   const handleDateChange = useCallback((value: string) => {
     setFormData((prev) => ({
       ...prev,
-      date: new Date(value),
+      date: parseDateInput(value),
     }));
   }, []);
 

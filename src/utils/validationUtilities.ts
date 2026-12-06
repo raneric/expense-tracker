@@ -1,3 +1,4 @@
+import dayjs from 'dayjs';
 import { AuthError } from '../services/Auth/AuthError';
 import type { LoginCredentials, ValidatorConfig } from '../type/AppType';
 
@@ -88,11 +89,29 @@ export function validateCredentials({
  * Formats a Date object into the YYYY-MM-DD format commonly
  * used by HTML date input fields.
  *
+ * Uses the user's local time zone, so midnight on Dec 1 stays "2026-12-01"
+ * (`toISOString()` would turn it into "2026-11-30" east of UTC).
+ *
  * @param date Date to format.
- * @returns Date string in YYYY-MM-DD format.
+ * @returns Date string in YYYY-MM-DD format, or '' when no date is given.
  */
-export function formatDateForInput(date: Date): string {
-  return date.toLocaleDateString('en-CA');
+export function formatDateForInput(date?: Date): string {
+  if (!date) return '';
+  return dayjs(date).format('YYYY-MM-DD');
+}
+
+/**
+ * Parses the YYYY-MM-DD value of an HTML date input as a local date
+ * (midnight in the user's time zone).
+ *
+ * `new Date('2026-12-01')` would instead parse it as midnight UTC, which is
+ * a different calendar day for users west of UTC and 03:00 in Madagascar.
+ *
+ * @param value Date input value in YYYY-MM-DD format.
+ * @returns Local date at the start of that day.
+ */
+export function parseDateInput(value: string): Date {
+  return dayjs(value).startOf('day').toDate();
 }
 
 /**

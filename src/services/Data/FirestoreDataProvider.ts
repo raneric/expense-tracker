@@ -9,11 +9,13 @@ import {
   query,
   QueryConstraint,
   updateDoc,
+  writeBatch,
   type DocumentData,
   type WithFieldValue,
 } from 'firebase/firestore';
 import { firestoreDb } from '../../config/firebase';
 import type DataProvider from './DataProvider';
+import type { BatchOperations } from './DataProvider';
 import type { DataMapper } from '../../type/AppType';
 import { withTimeout } from '../../utils/networking';
 
@@ -105,6 +107,30 @@ export default class FirestoreDataProvider<
    */
   async updateOne(id: string, data: T): Promise<void> {
     await withTimeout(updateDoc(this.getDocReference(id), data), 5000);
+  }
+
+  /**
+   * Applies all creates and updates in a single Firestore write batch, so
+   * either every change is saved or none is.
+   *
+   * @param operations Entities to create, and entities to update by id.
+   * @returns A promise that resolves when the batch has been committed.
+   */
+  async commitBatch({
+    creates = [],
+    updates = [],
+  }: BatchOperations<T>): Promise<void> {
+    const batch = writeBatch(firestoreDb);
+
+    creates.forEach((data) => {
+      batch.set(doc(this.getCollectionReference()), data);
+    });
+
+    updates.forEach(({ id, data }) => {
+      batch.update(this.getDocReference(id), data);
+    });
+
+    await withTimeout(batch.commit(), 8000);
   }
 
   /**

@@ -1,4 +1,5 @@
 import dayjs from 'dayjs';
+import isoWeek from 'dayjs/plugin/isoWeek';
 import type {
   DialogHookState,
   GasEvent,
@@ -8,6 +9,8 @@ import type {
 import type { GasEventData } from '../type/PropsType';
 import type { DateFilter } from '../type/StateContextType';
 import { toLocalMgCurrency } from './formatterUtilities';
+
+dayjs.extend(isoWeek);
 
 /**
  * Generates a display string showing the number of days used
@@ -188,8 +191,8 @@ export function getPreviousDateFilterRange(): DateFilter {
  */
 export function getCurrentWeekFilterRange(): DateFilter {
   const today = dayjs();
-  const startOfWeek = today.startOf('week').add(1, 'day'); // Monday
-  const endOfWeek = today.endOf('week').add(1, 'day'); // Sunday
+  const startOfWeek = today.startOf('isoWeek'); // Monday
+  const endOfWeek = today.endOf('isoWeek'); // Sunday
 
   return {
     startDate: startOfWeek.startOf('day').toDate(),
@@ -206,11 +209,8 @@ export function getCurrentWeekFilterRange(): DateFilter {
  */
 export function getPreviousWeekFilterRange(): DateFilter {
   const today = dayjs();
-  const startOfLastWeek = today
-    .subtract(1, 'week')
-    .startOf('week')
-    .add(1, 'day');
-  const endOfLastWeek = today.subtract(1, 'week').endOf('week').add(1, 'day');
+  const startOfLastWeek = today.subtract(1, 'week').startOf('isoWeek');
+  const endOfLastWeek = today.subtract(1, 'week').endOf('isoWeek');
 
   return {
     startDate: startOfLastWeek.startOf('day').toDate(),

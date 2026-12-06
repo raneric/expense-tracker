@@ -25,6 +25,7 @@ import DialogHeader from '../../../shared/Dialog/DialogHeader';
 import {
   formatDateForInput,
   isFutureDate,
+  parseDateInput,
 } from '../../../../../utils/validationUtilities';
 
 const INITIAL_WITHDRAWAL: Withdrawal = initialWithdrawal;
@@ -234,7 +235,9 @@ export default function WithdrawalFormDialog({
               label="Date"
               type="date"
               value={formatDateForInput(formData.date)}
-              onChange={(e) => handleChange('date', new Date(e.target.value))}
+              onChange={(e) =>
+                handleChange('date', parseDateInput(e.target.value))
+              }
               fullWidth
               margin="normal"
             />
