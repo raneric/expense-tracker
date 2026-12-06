@@ -1,6 +1,11 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { Firestore, getFirestore } from 'firebase/firestore';
+import {
+  Firestore,
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+} from 'firebase/firestore';
 import {
   getAuth,
   browserLocalPersistence,
@@ -28,7 +33,16 @@ class FirebaseService {
   private constructor() {
     this.app = initializeApp(firebaseConfig);
     this.auth = getAuth(this.app);
-    this.db = getFirestore(this.app);
+    // Keep a copy of the user's data in IndexedDB: repeat visits read from
+    // the cache, the app keeps working on a weak connection, and saves made
+    // offline are queued and synced later. The multi-tab manager lets several
+    // open tabs share the cache. If IndexedDB is unavailable (some private
+    // browsing modes), Firestore falls back to an in-memory cache.
+    this.db = initializeFirestore(this.app, {
+      localCache: persistentLocalCache({
+        tabManager: persistentMultipleTabManager(),
+      }),
+    });
   }
 
   public static async getInstance(): Promise<FirebaseService> {

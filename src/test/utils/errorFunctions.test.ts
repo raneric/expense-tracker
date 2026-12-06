@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthError } from '../../services/Auth/AuthError';
 import { getErrorMessage } from '../../utils/errorFunctions';
-import { withTimeout } from '../../utils/networking';
+import { withTimeout, withWriteTimeout } from '../../utils/networking';
 
 describe('getErrorMessage', () => {
   it('maps wrong credentials to a plain message', () => {
@@ -81,5 +81,62 @@ describe('withTimeout', () => {
     const assertion = expect(pending).rejects.toThrow(/can't exceed 5s/);
     await vi.advanceTimersByTimeAsync(5000);
     await assertion;
+  });
+});
+
+describe('withWriteTimeout', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('resolves when the server confirms in time', async () => {
+    vi.useFakeTimers();
+    await expect(
+      withWriteTimeout(Promise.resolve('id'), 5000)
+    ).resolves.toBeUndefined();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('throws server errors that arrive before the timeout', async () => {
+    vi.useFakeTimers();
+    await expect(
+      withWriteTimeout(Promise.reject(new Error('permission-denied')), 5000)
+    ).rejects.toThrow('permission-denied');
+  });
+
+  it('treats a write still pending after the timeout as queued offline', async () => {
+    vi.useFakeTimers();
+    let done = false;
+    const pending = withWriteTimeout(new Promise(() => {}), 5000).then(() => {
+      done = true;
+    });
+
+    await vi.advanceTimersByTimeAsync(4999);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    await pending;
+    expect(done).toBe(true);
+  });
+
+  it('logs a sync failure that happens after the timeout', async () => {
+    vi.useFakeTimers();
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+    let reject: (error: Error) => void = () => {};
+    const write = new Promise((_, r) => {
+      reject = r;
+    });
+
+    const result = withWriteTimeout(write, 5000);
+    await vi.advanceTimersByTimeAsync(5000);
+    await result;
+
+    reject(new Error('rejected by server'));
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(consoleError).toHaveBeenCalled();
   });
 });

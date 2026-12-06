@@ -41,6 +41,14 @@ export const withdrawalReducer = (
         ...state,
         reasons: action.payload,
       };
+    case 'MERGE_REASONS': {
+      const merged = new Set([...state.reasons, ...action.payload]);
+      if (merged.size === state.reasons.length) return state;
+      return {
+        ...state,
+        reasons: [...merged].toSorted(),
+      };
+    }
     default:
       return state;
   }

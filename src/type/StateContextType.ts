@@ -105,11 +105,13 @@ export interface WithdrawalRetrievalContextType
   load: () => Promise<void>;
   filterBy: (filter: DateFilter) => Promise<void>;
   resetFilter: () => void;
+  rememberReasons: (reasons: string[]) => void;
 }
 
 export type WithdrawalRetrievalAction =
   | DataRetrievalAction<Withdrawal, DateFilter>
-  | { type: 'LOAD_REASONS'; payload: string[] };
+  | { type: 'LOAD_REASONS'; payload: string[] }
+  | { type: 'MERGE_REASONS'; payload: string[] };
 
 export type FilterType =
   | 'current'

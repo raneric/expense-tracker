@@ -21,3 +21,41 @@ export function withTimeout<T>(
 
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
+
+/**
+ * Waits for a Firestore write to be confirmed by the server, but no longer
+ * than `timeoutMs`.
+ *
+ * With the offline cache enabled, Firestore saves a write on the device as
+ * soon as it is made and syncs it when the connection allows. Its promise
+ * only settles once the server confirms, which never happens while offline.
+ * So after the timeout the write is treated as done: it is already applied
+ * locally (reads show it) and will be sent when the device is back online.
+ *
+ * Errors the server returns before the timeout (for example a permission
+ * error) are still thrown. A failure after the timeout is logged.
+ */
+export function withWriteTimeout(
+  write: Promise<unknown>,
+  timeoutMs: number
+): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timedOut = false;
+
+  const queued = new Promise<void>((resolve) => {
+    timer = setTimeout(() => {
+      timedOut = true;
+      resolve();
+    }, timeoutMs);
+  });
+
+  write.catch((error: unknown) => {
+    if (timedOut) {
+      console.error('A saved change could not be synced:', error);
+    }
+  });
+
+  return Promise.race([write.then(() => undefined), queued]).finally(() =>
+    clearTimeout(timer)
+  );
+}

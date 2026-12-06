@@ -5,7 +5,9 @@
  *
  * Features:
  * - Fetches withdrawals from the database with user-specific constraints
- * - Maintains a list of unique withdrawal reasons for form autocomplete
+ * - Maintains a list of unique withdrawal reasons for form autocomplete.
+ *   Building it means reading every withdrawal, so it is loaded once per
+ *   session (not on every load()) and kept up to date locally after saves.
  * - Supports date range filtering (TODO: currently partial implementation)
  * - Provides load() function to refresh withdrawal data
  * - Handles loading and error states with automatic error notifications
@@ -13,7 +15,8 @@
  *
  * Context Value Structure:
  * - state: WithdrawalRetrievalState - Contains withdrawals, reasons, loading, error, and filters
- * - load(): Promise<void> - Fetches all withdrawals and reasons for current user and filter
+ * - load(): Promise<void> - Fetches the current user's withdrawals for the selected period
+ * - rememberReasons(reasons): void - Adds reasons from a saved withdrawal to the autocomplete list
  * - filterBy(filter: DateFilter): Promise<void> - Updates date filter (TODO: implement data reload)
  * - resetFilter(): void - Resets filter to default date range and reloads data
  *
@@ -120,19 +123,43 @@ export const WithdrawalProvider = ({ children }: PropsWithChildren) => {
       dispatch({ type: 'LOADING' });
 
       const withdrawals = await withdrawalRepository.getAll(constraints);
-      const reasons = await withdrawalRepository.getReasonsList([
-        userIdConstraint,
-      ]);
 
       dispatch({
         type: 'LOADED',
         payload: withdrawals,
       });
-      dispatch({ type: 'LOAD_REASONS', payload: reasons.toSorted() });
     } catch (error: unknown) {
       handleError(error);
     }
-  }, [withdrawalRepository, handleError, constraints, userIdConstraint]);
+  }, [withdrawalRepository, handleError, constraints]);
+
+  /**
+   * Builds the reasons autocomplete list. This reads every withdrawal of
+   * the user, so it runs once per session (when the user changes), not on
+   * every load(). Failing here only leaves the suggestions empty, so it
+   * doesn't put the whole page in an error state.
+   */
+  const loadReasons = useCallback(async () => {
+    try {
+      const reasons = await withdrawalRepository.getReasonsList([
+        userIdConstraint,
+      ]);
+      dispatch({ type: 'LOAD_REASONS', payload: reasons.toSorted() });
+    } catch (error: unknown) {
+      show(
+        `Couldn't load reason suggestions: ${getErrorMessage(error)}`,
+        'warning'
+      );
+    }
+  }, [withdrawalRepository, userIdConstraint, show]);
+
+  /**
+   * Adds the reasons of a just-saved withdrawal to the autocomplete list
+   * without re-reading every withdrawal.
+   */
+  const rememberReasons = useCallback((reasons: string[]) => {
+    dispatch({ type: 'MERGE_REASONS', payload: reasons });
+  }, []);
 
   /**
    * Future filtering support
@@ -160,14 +187,22 @@ export const WithdrawalProvider = ({ children }: PropsWithChildren) => {
     void load();
   }, [load]);
 
+  /**
+   * Reasons load once per user session
+   */
+  useEffect(() => {
+    void loadReasons();
+  }, [loadReasons]);
+
   const values = useMemo(
     () => ({
       state,
       load,
       filterBy,
       resetFilter,
+      rememberReasons,
     }),
-    [state, load, filterBy, resetFilter]
+    [state, load, filterBy, resetFilter, rememberReasons]
   );
 
   return (
