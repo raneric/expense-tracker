@@ -1,0 +1,15 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+.idea/
+*.iml
+captures/
+
+# Your real Firebase config: keep it on your computer only
+google-services.json
+
+# Signing keys
+*.jks
+*.keystore
+keystore.properties
