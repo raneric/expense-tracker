@@ -21,6 +21,58 @@
     <string name="error_unknown">Something went wrong. Please try again.</string>
     <string name="error_unknown_with_code">Something went wrong (%1$s). Please try again.</string>
 
+    <string name="error_permission_denied">You don\'t have permission to do that.</string>
+    <string name="error_session_expired">Your session has expired. Please sign in again.</string>
+    <string name="error_timeout">The server took too long to respond. Please try again.</string>
+    <string name="error_not_found">That item doesn\'t exist anymore.</string>
+    <string name="retry">Try again</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+
+    <string name="withdrawals_empty">No withdrawals in this period.</string>
+    <string name="withdrawals_spent">Spent</string>
+    <string name="withdrawals_with_forecast">With forecast</string>
+    <string name="withdrawal_add">Add withdrawal</string>
+    <string name="withdrawal_edit">Edit withdrawal</string>
+    <string name="withdrawal_actions">More actions</string>
+    <string name="withdrawal_forecast">Forecast</string>
+    <string name="withdrawal_no_reason">No reason provided</string>
+    <string name="withdrawal_pending">Will sync when you\'re online</string>
+    <string name="withdrawal_mark_done">Mark as done</string>
+    <string name="withdrawal_mark_done_question">Mark the forecast of %1$s on %2$s as done?</string>
+    <string name="withdrawal_delete">Delete</string>
+    <string name="withdrawal_delete_question">Delete the withdrawal of %1$s on %2$s?</string>
+
+    <string name="period_current_month">This month</string>
+    <string name="period_previous_month">Last month</string>
+    <string name="period_current_week">This week</string>
+    <string name="period_previous_week">Last week</string>
+    <string name="period_custom">Custom dates</string>
+    <string name="period_custom_range">%1$s – %2$s</string>
+
+    <string name="editor_save">Save</string>
+    <string name="editor_close">Close</string>
+    <string name="editor_reasons">Reasons</string>
+    <string name="editor_reasons_hint">Type a reason and press Done</string>
+    <string name="editor_reasons_required">At least one reason is required</string>
+    <string name="editor_remove_reason">Remove %1$s</string>
+    <string name="editor_amount">Amount</string>
+    <string name="editor_amount_invalid">Enter an amount of 0 or more</string>
+    <string name="editor_date">Date</string>
+    <string name="editor_pick_date">Choose a date</string>
+    <string name="editor_location">Location / Source</string>
+    <string name="editor_comments">Description</string>
+    <string name="editor_details">Details</string>
+    <string name="editor_details_hint">Optional: split the amount by reason.</string>
+    <string name="editor_add_detail">Add detail</string>
+    <string name="editor_detail_reason">Reason</string>
+    <string name="editor_detail_price">Price</string>
+    <string name="editor_remove_detail">Remove detail</string>
+    <string name="editor_discard_question">Discard your changes?</string>
+    <string name="editor_discard">Discard</string>
+    <string name="editor_keep_editing">Keep editing</string>
+    <string name="currency_suffix">Ar</string>
+
     <string name="tab_dashboard">Dashboard</string>
     <string name="tab_withdrawals">Withdrawals</string>
     <string name="tab_gas">Gas</string>

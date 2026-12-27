@@ -2,12 +2,17 @@ package com.app.expensetracker.di
 
 import com.app.expensetracker.data.auth.AuthRepository
 import com.app.expensetracker.data.auth.FirebaseAuthRepository
+import com.app.expensetracker.data.firestore.Collections
+import com.app.expensetracker.data.withdrawals.FirestoreWithdrawalRepository
+import com.app.expensetracker.data.withdrawals.WithdrawalRepository
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import java.time.Clock
 import javax.inject.Singleton
 
 @Module
@@ -17,8 +22,22 @@ abstract class AppModule {
     @Singleton
     abstract fun authRepository(impl: FirebaseAuthRepository): AuthRepository
 
+    @Binds
+    @Singleton
+    abstract fun withdrawalRepository(impl: FirestoreWithdrawalRepository): WithdrawalRepository
+
     companion object {
         @Provides
         fun firebaseAuth(): FirebaseAuth = FirebaseAuth.getInstance()
+
+        // Firestore keeps an offline copy on Android by default.
+        @Provides
+        fun firestore(): FirebaseFirestore = FirebaseFirestore.getInstance()
+
+        @Provides
+        fun collections(): Collections = Collections()
+
+        @Provides
+        fun clock(): Clock = Clock.systemDefaultZone()
     }
 }

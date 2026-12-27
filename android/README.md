@@ -35,9 +35,13 @@ Both can be installed on the same phone. The test build is named "Expense Tracke
 app/src/main/java/com/app/expensetracker/
 ├── data/        # Repositories in front of Firebase
 ├── di/          # Hilt bindings
+├── model/       # Withdrawals and periods
 └── ui/
+    ├── common/  # Amount and date formats
+    ├── editor/  # Add or edit a withdrawal
     ├── login/
-    ├── main/    # Top bar and bottom tabs
+    ├── main/    # Top bar, bottom tabs and navigation
     ├── session/ # Signed in or signed out
-    └── theme/   # The website's colours
+    ├── theme/   # The website's colours
+    └── withdrawals/
 ```
