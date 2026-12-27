@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Expense Tracker</string>
+
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in to manage your expenses</string>
+    <string name="login_email">Email address</string>
+    <string name="login_password">Password</string>
+    <string name="login_show_password">Show password</string>
+    <string name="login_hide_password">Hide password</string>
+    <string name="login_forgot_password">Forgot password?</string>
+    <string name="login_submit">Sign in</string>
+    <string name="login_email_required">Enter your email address first.</string>
+    <string name="login_email_invalid">That email address isn\'t valid.</string>
+    <string name="login_reset_sent">If an account exists for %1$s, a password reset link is on its way.</string>
+
+    <string name="error_wrong_credentials">Incorrect email or password.</string>
+    <string name="error_user_disabled">This account has been disabled.</string>
+    <string name="error_too_many_requests">Too many attempts. Please wait a few minutes and try again.</string>
+    <string name="error_network">Can\'t reach the server. Check your connection and try again.</string>
+    <string name="error_unknown">Something went wrong. Please try again.</string>
+    <string name="error_unknown_with_code">Something went wrong (%1$s). Please try again.</string>
+
+    <string name="tab_dashboard">Dashboard</string>
+    <string name="tab_withdrawals">Withdrawals</string>
+    <string name="tab_gas">Gas</string>
+    <string name="tab_profile">Profile</string>
+    <string name="coming_soon">This screen is coming in a later version.</string>
+    <string name="sign_out">Sign out</string>
+</resources>

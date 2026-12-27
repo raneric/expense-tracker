@@ -323,3 +323,9 @@ Deployment can be triggered:
 - Manually through GitHub Actions workflow execution
 
 This approach allows controlled releases while still supporting automated deployments when required.
+
+---
+
+## Android app
+
+The native Android app lives in [`android/`](android/README.md). It uses the same Firebase project and data as the website.
