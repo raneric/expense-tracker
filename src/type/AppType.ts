@@ -112,6 +112,19 @@ export interface Saving {
   ownerId: string;
 }
 
+export interface GroceryItem {
+  id?: string;
+  ownerId: string;
+  name: string;
+  /** True once the item is in the cart, with its quantity and unit price. */
+  isChecked: boolean;
+  quantity: number;
+  unitPrice: number;
+  createdAt: Date;
+}
+
+export type GroceryPurchase = Pick<GroceryItem, 'quantity' | 'unitPrice'>;
+
 export interface PeriodicAmount {
   label: string;
   amount: number;

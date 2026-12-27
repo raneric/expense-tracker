@@ -62,5 +62,6 @@ export const COLLECTIONS = {
   withdrawals: import.meta.env.DEV ? 'withdrawals_dev' : 'withdrawals',
   saving: import.meta.env.DEV ? 'saving_dev' : 'saving',
   gasEvents: import.meta.env.DEV ? 'gas_events_dev' : 'gas_events',
+  groceryItems: import.meta.env.DEV ? 'grocery_items_dev' : 'grocery_items',
   userInfo: import.meta.env.DEV ? 'users_dev' : 'users',
 } as const;

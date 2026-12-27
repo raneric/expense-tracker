@@ -1,6 +1,7 @@
 import { type RepositoryType } from '../type/AppType';
 import { REPOSITORY_LIST } from '../utils/Const';
 import GasEventsRepository from './gasEvents/GasEventsRepository';
+import GroceryRepository from './grocery/GroceryRepository';
 import SavingRepository from './saving/SavingRepository';
 import UsersInfoRepository from './UsersInfo/UsersInfoRepository';
 import WithdrawRepository from './Withdrawals/WithdrawRepository';
@@ -29,6 +30,9 @@ export class RepositoryRegistry {
 
       case REPOSITORY_LIST.Saving:
         return new SavingRepository();
+
+      case REPOSITORY_LIST.Grocery:
+        return new GroceryRepository();
     }
   }
 }

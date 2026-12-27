@@ -7,6 +7,7 @@ export const Dashboard = lazy(
   () => import('../ui/features/dashboard/Dashboard')
 );
 export const Gas = lazy(() => import('../ui/features/gas/Gas'));
+export const Grocery = lazy(() => import('../ui/features/grocery/Grocery'));
 export const Profile = lazy(() => import('../ui/features/profile/Profile'));
 export const WithdrawalHistory = lazy(
   () => import('../ui/features/withdraw/WithdrawalHistory')

@@ -49,10 +49,26 @@ export default interface DataProvider<T, Q> {
   updateOne(id: string, data: T): Promise<void>;
 
   /**
-   * Applies several creates and updates in one atomic write: either all of
-   * them are saved or none are.
+   * Listens to the entities matching the query constraints. `onData` runs
+   * with the current result, then again after every change, including
+   * changes made on this device that are not synced yet.
    *
-   * @param operations Entities to create, and entities to update by id.
+   * @param queryConstraints Query constraints used to filter the result set.
+   * @param onData Called with the full result set each time it changes.
+   * @param onError Called when listening fails. No more data follows.
+   * @returns A function that stops listening.
+   */
+  subscribe(
+    queryConstraints: Q[],
+    onData: (data: T[]) => void,
+    onError: (error: unknown) => void
+  ): () => void;
+
+  /**
+   * Applies several creates, updates and deletes in one atomic write: either
+   * all of them are saved or none are.
+   *
+   * @param operations Entities to create, to update by id, and ids to delete.
    */
   commitBatch(operations: BatchOperations<T>): Promise<void>;
 }
@@ -60,4 +76,5 @@ export default interface DataProvider<T, Q> {
 export interface BatchOperations<T> {
   creates?: T[];
   updates?: Array<{ id: string; data: T }>;
+  deletes?: string[];
 }

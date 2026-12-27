@@ -1,4 +1,9 @@
-import { AccountBox, CalendarMonth, SyncAlt } from '@mui/icons-material';
+import {
+  AccountBox,
+  CalendarMonth,
+  ShoppingCart,
+  SyncAlt,
+} from '@mui/icons-material';
 import DashboardCustomize from '@mui/icons-material/DashboardCustomize';
 
 import type { AppRoute } from '../type/AppType';
@@ -6,6 +11,7 @@ import type { AppRoute } from '../type/AppType';
 export const AppRoutes = {
   DASHBOARD: '/dashboard',
   WITHDRAWS: '/withdrawals',
+  GROCERY: '/grocery',
   GAS: '/gas',
   PROFILE: '/profile',
   LOGIN: '/login',
@@ -23,6 +29,12 @@ export const RouteList: AppRoute[] = [
     name: 'withdrawals',
     displayName: 'Withdrawal history',
     icon: <SyncAlt />,
+  },
+  {
+    path: AppRoutes.GROCERY,
+    name: 'grocery',
+    displayName: 'Grocery list',
+    icon: <ShoppingCart />,
   },
   {
     path: AppRoutes.GAS,

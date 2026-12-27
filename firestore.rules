@@ -87,5 +87,27 @@ service cloud.firestore {
         && isOwner()
         && request.resource.data.ownerId == resource.data.ownerId;
     }
+
+    match /grocery_items/{id} {
+      allow read, delete: if isSignedIn() && isOwner();
+
+      allow create: if isSignedIn()
+        && isCreatingOwnDocument();
+
+      allow update: if isSignedIn()
+        && isOwner()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    match /grocery_items_dev/{id} {
+      allow read, delete: if isSignedIn() && isOwner();
+
+      allow create: if isSignedIn()
+        && isCreatingOwnDocument();
+
+      allow update: if isSignedIn()
+        && isOwner()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
   }
 }

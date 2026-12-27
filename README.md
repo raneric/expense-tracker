@@ -40,6 +40,7 @@ src/
 │   ├── BaseRepository.ts
 │   ├── RepositoryRegistry.ts
 │   ├── gasEvents/
+│   ├── grocery/
 │   ├── saving/
 │   ├── UsersInfo/
 │   └── Withdrawals/
@@ -51,6 +52,7 @@ src/
 │   └── features/
 │       ├── dashboard/
 │       ├── gas/
+│       ├── grocery/
 │       ├── login/
 │       ├── profile/
 │       ├── shared/
