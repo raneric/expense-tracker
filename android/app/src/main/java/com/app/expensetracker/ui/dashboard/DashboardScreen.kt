@@ -3,7 +3,6 @@ package com.app.expensetracker.ui.dashboard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -44,13 +43,16 @@ import com.app.expensetracker.model.Period
 import com.app.expensetracker.ui.common.Centered
 import com.app.expensetracker.ui.common.FailureSnackbar
 import com.app.expensetracker.ui.common.LoadFailed
+import com.app.expensetracker.ui.common.HIDDEN_AMOUNT
 import com.app.expensetracker.ui.common.PeriodChips
+import com.app.expensetracker.ui.common.SecondaryText
+import com.app.expensetracker.ui.common.Section
 import com.app.expensetracker.ui.common.formatAriary
 import com.app.expensetracker.ui.common.formatTrend
 import com.app.expensetracker.ui.theme.TrendGreen
 import com.app.expensetracker.ui.unlock.UnlockDialog
-import com.app.expensetracker.ui.unlock.UnlockUiState
 import com.app.expensetracker.ui.unlock.UnlockViewModel
+import com.app.expensetracker.ui.unlock.rememberUnlockToggle
 import java.time.LocalDate
 
 @Composable
@@ -68,7 +70,7 @@ fun DashboardRoute(
         isBalanceVisible = unlock.isUnlocked,
         writeFailure = writeFailure,
         onPeriodChange = viewModel::onPeriodChange,
-        onToggleBalance = unlockViewModel::toggle,
+        onToggleBalance = rememberUnlockToggle(unlockViewModel),
         onAddSaving = { addingSaving = true },
         onRetry = viewModel::retry,
         onWriteFailureShown = viewModel::onWriteFailureShown,
@@ -146,19 +148,19 @@ private fun Metrics(
         }
         Section(stringResource(R.string.dashboard_weekly)) {
             if (metrics.weeks.isEmpty()) {
-                EmptyText(stringResource(R.string.withdrawals_empty))
+                SecondaryText(stringResource(R.string.withdrawals_empty))
             } else {
                 WeeklySpendingChart(metrics.weeks)
             }
         }
         Section(stringResource(R.string.dashboard_savings)) {
             if (metrics.savings.isEmpty()) {
-                EmptyText(stringResource(R.string.dashboard_savings_empty))
+                SecondaryText(stringResource(R.string.dashboard_savings_empty))
             } else {
                 SavingsChart(metrics.savings)
             }
             if (metrics.savings.any { it.isPending }) {
-                EmptyText(stringResource(R.string.withdrawal_pending))
+                SecondaryText(stringResource(R.string.withdrawal_pending))
             }
             OutlinedButton(onClick = onAddSaving, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.saving_validate))
@@ -166,7 +168,7 @@ private fun Metrics(
         }
         Section(stringResource(R.string.dashboard_reasons)) {
             if (metrics.topReasons.isEmpty()) {
-                EmptyText(stringResource(R.string.dashboard_reasons_empty))
+                SecondaryText(stringResource(R.string.dashboard_reasons_empty))
             } else {
                 TopReasonsChart(metrics.topReasons)
             }
@@ -252,23 +254,3 @@ private fun Trend(previous: Double, current: Double) {
         Text(formatTrend(previous, current), style = MaterialTheme.typography.labelMedium, color = color)
     }
 }
-
-@Composable
-private fun Section(title: String, content: @Composable ColumnScope.() -> Unit) = OutlinedCard(
-    colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surface),
-    modifier = Modifier.fillMaxWidth(),
-) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium)
-        content()
-    }
-}
-
-@Composable
-private fun EmptyText(text: String) = Text(
-    text = text,
-    style = MaterialTheme.typography.bodyMedium,
-    color = MaterialTheme.colorScheme.onSurfaceVariant,
-)
-
-private const val HIDDEN_AMOUNT = "•••••• Ar"

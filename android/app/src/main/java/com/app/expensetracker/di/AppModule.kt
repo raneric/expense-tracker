@@ -3,6 +3,8 @@ package com.app.expensetracker.di
 import com.app.expensetracker.data.auth.AuthRepository
 import com.app.expensetracker.data.auth.FirebaseAuthRepository
 import com.app.expensetracker.data.firestore.Collections
+import com.app.expensetracker.data.gas.FirestoreGasRepository
+import com.app.expensetracker.data.gas.GasRepository
 import com.app.expensetracker.data.profile.FirestoreProfileRepository
 import com.app.expensetracker.data.profile.ProfileRepository
 import com.app.expensetracker.data.savings.FirestoreSavingRepository
@@ -37,6 +39,10 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun profileRepository(impl: FirestoreProfileRepository): ProfileRepository
+
+    @Binds
+    @Singleton
+    abstract fun gasRepository(impl: FirestoreGasRepository): GasRepository
 
     companion object {
         @Provides

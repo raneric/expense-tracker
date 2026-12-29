@@ -9,6 +9,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import com.app.expensetracker.ui.dashboard.DashboardRoute
 import com.app.expensetracker.ui.editor.EditorRoute
+import com.app.expensetracker.ui.gas.GasRoute
+import com.app.expensetracker.ui.profile.ProfileRoute
 import com.app.expensetracker.ui.withdrawals.WithdrawalsRoute
 import kotlinx.serialization.Serializable
 
@@ -53,6 +55,8 @@ fun MainScreen(onSignOut: () -> Unit) {
                             onEdit = { open(Editor(it.id)) },
                         )
                     },
+                    gas = { GasRoute() },
+                    profile = { ProfileRoute() },
                 )
             }
             entry<Editor> { key -> EditorRoute(key.withdrawalId, onClose = ::close) }

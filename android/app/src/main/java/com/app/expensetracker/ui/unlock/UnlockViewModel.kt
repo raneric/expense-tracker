@@ -24,7 +24,10 @@ data class UnlockUiState(
     val failure: AuthException? = null,
 )
 
-/** Shows private amounts for 30 seconds once the password is confirmed, like the website. */
+/**
+ * Shows private amounts for 30 seconds once the user has proved who they are.
+ * The dashboard and the profile share it, so one check covers both.
+ */
 @HiltViewModel
 class UnlockViewModel @Inject constructor(
     private val authRepository: AuthRepository,
@@ -37,13 +40,18 @@ class UnlockViewModel @Inject constructor(
 
     private var work: Job? = null
 
-    /** Hides the amounts, or asks for the password to show them. */
-    fun toggle() {
-        val unlock = !_state.value.isUnlocked
+    fun askPassword() {
         close()
-        if (unlock) _state.value = UnlockUiState(isAsking = true)
+        _state.value = UnlockUiState(isAsking = true)
     }
 
+    /** The phone recognised the user's fingerprint or face. */
+    fun onRecognised() {
+        close()
+        work = viewModelScope.launch { showForAWhile() }
+    }
+
+    /** Hides the amounts, or stops asking for the password. */
     fun close() {
         work?.cancel()
         password.clearText()
@@ -61,10 +69,14 @@ class UnlockViewModel @Inject constructor(
                 return@launch
             }
             password.clearText()
-            _state.value = UnlockUiState(isUnlocked = true)
-            delay(VISIBLE_FOR)
-            _state.value = UnlockUiState()
+            showForAWhile()
         }
+    }
+
+    private suspend fun showForAWhile() {
+        _state.value = UnlockUiState(isUnlocked = true)
+        delay(VISIBLE_FOR)
+        _state.value = UnlockUiState()
     }
 
     private companion object {
