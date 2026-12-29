@@ -19,6 +19,10 @@ class FakeAuthRepository : AuthRepository {
         currentUser.emit(User("uid", email))
     }
 
+    override suspend fun reauthenticate(password: String) {
+        failure?.let { throw it }
+    }
+
     override suspend fun sendPasswordReset(email: String) {
         resetCalls += email
         failure?.let { throw it }

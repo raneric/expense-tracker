@@ -23,12 +23,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,9 +45,12 @@ import com.app.expensetracker.R
 import com.app.expensetracker.data.DataFailure
 import com.app.expensetracker.model.Period
 import com.app.expensetracker.model.Withdrawal
+import com.app.expensetracker.ui.common.Centered
+import com.app.expensetracker.ui.common.FailureSnackbar
+import com.app.expensetracker.ui.common.LoadFailed
+import com.app.expensetracker.ui.common.PeriodChips
 import com.app.expensetracker.ui.common.formatAriary
 import com.app.expensetracker.ui.common.formatDay
-import com.app.expensetracker.ui.common.text
 import com.app.expensetracker.ui.theme.ForecastOrange
 
 @Composable
@@ -94,15 +94,6 @@ fun WithdrawalsScreen(
     onWriteFailureShown: () -> Unit,
 ) {
     var confirmation by remember { mutableStateOf<Confirmation?>(null) }
-    val snackbarHostState = remember { SnackbarHostState() }
-
-    val failureText = writeFailure?.let { stringResource(it.text) }
-    LaunchedEffect(failureText) {
-        if (failureText != null) {
-            snackbarHostState.showSnackbar(failureText)
-            onWriteFailureShown()
-        }
-    }
 
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
@@ -127,7 +118,7 @@ fun WithdrawalsScreen(
         ) {
             Icon(painterResource(R.drawable.ic_add), stringResource(R.string.withdrawal_add))
         }
-        SnackbarHost(snackbarHostState, Modifier.align(Alignment.BottomCenter))
+        FailureSnackbar(writeFailure, onWriteFailureShown, Modifier.align(Alignment.BottomCenter))
     }
 
     confirmation?.let { current ->
@@ -361,18 +352,3 @@ private fun ConfirmationDialog(confirmation: Confirmation, onConfirm: () -> Unit
         },
     )
 }
-
-@Composable
-private fun LoadFailed(failure: DataFailure, onRetry: () -> Unit) = Centered {
-    Text(stringResource(failure.text), textAlign = TextAlign.Center)
-    TextButton(onClick = onRetry) { Text(stringResource(R.string.retry)) }
-}
-
-@Composable
-private fun Centered(content: @Composable () -> Unit) = Column(
-    modifier = Modifier
-        .fillMaxSize()
-        .padding(32.dp),
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally,
-) { content() }

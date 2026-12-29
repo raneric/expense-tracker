@@ -73,6 +73,27 @@
     <string name="editor_keep_editing">Keep editing</string>
     <string name="currency_suffix">Ar</string>
 
+    <string name="dashboard_balance">Current balance</string>
+    <string name="dashboard_no_salary">Your profile has no salary, so the balance only counts your last saving.</string>
+    <string name="dashboard_previous_saving">Previous month saving</string>
+    <string name="dashboard_forecast_saving">Forecasted saving</string>
+    <string name="dashboard_spent">Total withdrawals</string>
+    <string name="dashboard_with_forecast">Forecasted withdrawals</string>
+    <string name="dashboard_weekly">Weekly spending</string>
+    <string name="dashboard_weekly_description">%1$s: %2$s spent, %3$s with forecast</string>
+    <string name="dashboard_savings">Monthly savings</string>
+    <string name="dashboard_savings_empty">No savings recorded yet.</string>
+    <string name="dashboard_reasons">Top spending reasons</string>
+    <string name="dashboard_reasons_empty">No spending reasons recorded in this period.</string>
+    <string name="saving_validate">Validate a saving</string>
+    <string name="saving_confirm">Confirm the amount</string>
+
+    <string name="unlock_show">Show the balance</string>
+    <string name="unlock_hide">Hide the balance</string>
+    <string name="unlock_title">Confirm your password</string>
+    <string name="unlock_explanation">The balance then stays visible for 30 seconds.</string>
+    <string name="unlock_confirm">Confirm</string>
+
     <string name="tab_dashboard">Dashboard</string>
     <string name="tab_withdrawals">Withdrawals</string>
     <string name="tab_gas">Gas</string>

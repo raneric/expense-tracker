@@ -31,6 +31,7 @@ import com.app.expensetracker.ui.theme.ExpenseTrackerTheme
 @Composable
 fun HomeScreen(
     onSignOut: () -> Unit,
+    dashboard: @Composable () -> Unit,
     withdrawals: @Composable () -> Unit,
 ) {
     val backStack = rememberNavBackStack(Tab.Dashboard)
@@ -77,8 +78,9 @@ fun HomeScreen(
             entryProvider = entryProvider {
                 entry<Tab> { tab ->
                     when (tab) {
+                        Tab.Dashboard -> dashboard()
                         Tab.Withdrawals -> withdrawals()
-                        Tab.Dashboard, Tab.Gas, Tab.Profile -> ComingSoon()
+                        Tab.Gas, Tab.Profile -> ComingSoon()
                     }
                 }
             },
@@ -102,5 +104,5 @@ private fun ComingSoon() {
 @Preview
 @Composable
 private fun HomeScreenPreview() {
-    ExpenseTrackerTheme { HomeScreen(onSignOut = {}, withdrawals = {}) }
+    ExpenseTrackerTheme { HomeScreen(onSignOut = {}, dashboard = {}, withdrawals = {}) }
 }

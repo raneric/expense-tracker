@@ -3,6 +3,10 @@ package com.app.expensetracker.di
 import com.app.expensetracker.data.auth.AuthRepository
 import com.app.expensetracker.data.auth.FirebaseAuthRepository
 import com.app.expensetracker.data.firestore.Collections
+import com.app.expensetracker.data.profile.FirestoreProfileRepository
+import com.app.expensetracker.data.profile.ProfileRepository
+import com.app.expensetracker.data.savings.FirestoreSavingRepository
+import com.app.expensetracker.data.savings.SavingRepository
 import com.app.expensetracker.data.withdrawals.FirestoreWithdrawalRepository
 import com.app.expensetracker.data.withdrawals.WithdrawalRepository
 import com.google.firebase.auth.FirebaseAuth
@@ -25,6 +29,14 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun withdrawalRepository(impl: FirestoreWithdrawalRepository): WithdrawalRepository
+
+    @Binds
+    @Singleton
+    abstract fun savingRepository(impl: FirestoreSavingRepository): SavingRepository
+
+    @Binds
+    @Singleton
+    abstract fun profileRepository(impl: FirestoreProfileRepository): ProfileRepository
 
     companion object {
         @Provides

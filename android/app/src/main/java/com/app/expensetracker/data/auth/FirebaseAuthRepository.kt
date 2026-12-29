@@ -4,6 +4,7 @@ import com.google.android.gms.tasks.Task
 import com.google.firebase.FirebaseException
 import com.google.firebase.FirebaseNetworkException
 import com.google.firebase.FirebaseTooManyRequestsException
+import com.google.firebase.auth.EmailAuthProvider
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthException
 import javax.inject.Inject
@@ -28,6 +29,11 @@ class FirebaseAuthRepository @Inject constructor(
 
     override suspend fun signIn(email: String, password: String) {
         auth.signInWithEmailAndPassword(email, password).awaitAuth()
+    }
+
+    override suspend fun reauthenticate(password: String) {
+        val user = auth.currentUser ?: throw AuthException(AuthFailure.Unknown)
+        user.reauthenticate(EmailAuthProvider.getCredential(user.email.orEmpty(), password)).awaitAuth()
     }
 
     override suspend fun sendPasswordReset(email: String) {
