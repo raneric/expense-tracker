@@ -52,18 +52,25 @@ fun AmountField(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DateField(date: LocalDate, onDateChange: (LocalDate) -> Unit, isForecast: Boolean = false) {
+fun DateField(
+    date: LocalDate,
+    onDateChange: (LocalDate) -> Unit,
+    isForecast: Boolean = false,
+    label: String = stringResource(R.string.editor_date),
+    error: String? = null,
+) {
     var picking by rememberSaveable { mutableStateOf(false) }
 
     OutlinedTextField(
         value = formatDay(date),
         onValueChange = {},
         readOnly = true,
-        label = { Text(stringResource(R.string.editor_date)) },
-        supportingText = if (isForecast) {
-            { Text(stringResource(R.string.withdrawal_forecast), color = ForecastOrange) }
-        } else {
-            null
+        label = { Text(label) },
+        isError = error != null,
+        supportingText = when {
+            error != null -> { { Text(error) } }
+            isForecast -> { { Text(stringResource(R.string.withdrawal_forecast), color = ForecastOrange) } }
+            else -> null
         },
         trailingIcon = {
             IconButton(onClick = { picking = true }) {

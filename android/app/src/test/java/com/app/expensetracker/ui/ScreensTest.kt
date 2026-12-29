@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -13,22 +14,32 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import com.app.expensetracker.MADAGASCAR
 import com.app.expensetracker.at
 import com.app.expensetracker.data.auth.AuthFailure
+import com.app.expensetracker.gasBottle
+import com.app.expensetracker.model.GasBottle
+import com.app.expensetracker.model.GasStage
+import com.app.expensetracker.model.Profile
 import com.app.expensetracker.model.Saving
 import com.app.expensetracker.model.Withdrawal
 import com.app.expensetracker.model.dashboardMetrics
+import com.app.expensetracker.model.gasStatus
 import com.app.expensetracker.ui.dashboard.DashboardScreen
 import com.app.expensetracker.ui.dashboard.DashboardUiState
 import com.app.expensetracker.ui.editor.EditorActions
 import com.app.expensetracker.ui.editor.EditorForm
 import com.app.expensetracker.ui.editor.EditorScreen
 import com.app.expensetracker.ui.editor.EditorUiState
+import com.app.expensetracker.ui.gas.GasScreen
+import com.app.expensetracker.ui.gas.GasUiState
 import com.app.expensetracker.ui.login.LoginMessage
 import com.app.expensetracker.ui.login.LoginScreen
 import com.app.expensetracker.ui.login.LoginUiState
 import com.app.expensetracker.ui.main.HomeScreen
+import com.app.expensetracker.ui.profile.ProfileScreen
+import com.app.expensetracker.ui.profile.ProfileUiState
 import com.app.expensetracker.ui.theme.ExpenseTrackerTheme
 import com.app.expensetracker.ui.withdrawals.WithdrawalsScreen
 import com.app.expensetracker.ui.withdrawals.WithdrawalsUiState
@@ -70,7 +81,7 @@ class ScreensTest {
 
     @Test
     fun `back returns to the dashboard, then leaves the app`() {
-        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = {}, dashboard = {}, withdrawals = {}) } }
+        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = {}, dashboard = {}, withdrawals = {}, gas = {}, profile = {}) } }
         tab("Dashboard").assertIsSelected()
 
         tab("Gas").performClick()
@@ -88,7 +99,7 @@ class ScreensTest {
     @Test
     fun `sign out is reachable from the top bar`() {
         var signedOut = false
-        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = { signedOut = true }, dashboard = {}, withdrawals = {}) } }
+        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = { signedOut = true }, dashboard = {}, withdrawals = {}, gas = {}, profile = {}) } }
         compose.onNodeWithContentDescription("Sign out").performClick()
         assertTrue(signedOut)
     }
@@ -181,5 +192,50 @@ class ScreensTest {
         compose.onNodeWithContentDescription(
             "Dec 7 – 13: 20\u202F000 Ar spent, 20\u202F000 Ar with forecast",
         ).assertExists()
+    }
+
+    private fun showGas(vararg bottles: GasBottle, today: String = "2026-12-20") = compose.setContent {
+        val status = gasStatus(bottles.toList(), at("${today}T12:00"), MADAGASCAR)
+        ExpenseTrackerTheme { GasScreen(GasUiState(status), LocalDate.parse(today), null, {}, {}, {}) }
+    }
+
+    @Test
+    fun `the first bottle can be logged when there is none`() {
+        showGas()
+        compose.onNodeWithText("No bottle in use. Log the one you're using now to start.").assertIsDisplayed()
+        compose.onNodeWithText("Log a new bottle").assertIsEnabled()
+    }
+
+    @Test
+    fun `the gas screen shows the forecast on the calendar`() {
+        showGas(
+            gasBottle("b1", "2026-11-01T00:00", GasStage.Previous, totalDays = 35),
+            gasBottle("b2", "2026-12-06T10:00", GasStage.Current),
+        )
+        compose.onNodeWithText("14 / 35 days").assertIsDisplayed()
+        compose.onNodeWithContentDescription("New bottle", substring = true).assertExists()
+
+        compose.onNodeWithContentDescription("Next month").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Should run out", substring = true).assertExists()
+    }
+
+    private fun showProfile(isSalaryVisible: Boolean) = compose.setContent {
+        ExpenseTrackerTheme {
+            ProfileScreen(ProfileUiState(Profile(1_500_000.0, "Ada", "Lovelace")), isSalaryVisible, null, {}, {}, {}, {})
+        }
+    }
+
+    @Test
+    fun `the salary is hidden until it is unlocked`() {
+        showProfile(isSalaryVisible = false)
+        compose.onNodeWithText("•••••• Ar").assertExists()
+        compose.onNodeWithContentDescription("Show the salary").assertExists()
+        compose.onAllNodesWithText("1\u202F500\u202F000 Ar").assertCountEquals(0)
+    }
+
+    @Test
+    fun `an unlocked salary is shown`() {
+        showProfile(isSalaryVisible = true)
+        compose.onNodeWithText("1\u202F500\u202F000 Ar").assertExists()
     }
 }

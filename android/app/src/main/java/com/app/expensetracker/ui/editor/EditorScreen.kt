@@ -18,8 +18,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
@@ -31,7 +31,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SuggestionChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -50,6 +50,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.app.expensetracker.R
 import com.app.expensetracker.ui.common.AmountField
+import com.app.expensetracker.ui.common.AppTopBar
 import com.app.expensetracker.ui.common.DateField
 import com.app.expensetracker.ui.common.text
 import java.time.LocalDate
@@ -102,7 +103,6 @@ data class EditorActions(
     val onClose: () -> Unit = {},
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun EditorScreen(state: EditorUiState, actions: EditorActions) {
     var askingToDiscard by rememberSaveable { mutableStateOf(false) }
@@ -112,10 +112,8 @@ fun EditorScreen(state: EditorUiState, actions: EditorActions) {
 
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = {
-                    Text(stringResource(if (state.isNew) R.string.withdrawal_add else R.string.withdrawal_edit))
-                },
+            AppTopBar(
+                title = stringResource(if (state.isNew) R.string.withdrawal_add else R.string.withdrawal_edit),
                 navigationIcon = {
                     IconButton(onClick = close) {
                         Icon(painterResource(R.drawable.ic_close), stringResource(R.string.editor_close))
@@ -125,6 +123,10 @@ fun EditorScreen(state: EditorUiState, actions: EditorActions) {
                     TextButton(
                         onClick = actions.onSave,
                         enabled = !state.isLoading && state.loadFailure == null && !state.isSaved,
+                        colors = ButtonDefaults.textButtonColors(
+                            contentColor = Color.White,
+                            disabledContentColor = Color.White.copy(alpha = 0.6f),
+                        ),
                     ) { Text(stringResource(R.string.editor_save)) }
                 },
             )

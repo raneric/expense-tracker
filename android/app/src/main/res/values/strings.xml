@@ -91,13 +91,48 @@
     <string name="unlock_show">Show the balance</string>
     <string name="unlock_hide">Hide the balance</string>
     <string name="unlock_title">Confirm your password</string>
-    <string name="unlock_explanation">The balance then stays visible for 30 seconds.</string>
+    <string name="unlock_explanation">Your amounts then stay visible for 30 seconds.</string>
     <string name="unlock_confirm">Confirm</string>
+    <string name="unlock_biometric_title">Show your amounts</string>
+    <string name="unlock_use_password">Use password</string>
+
+    <string name="gas_current">Current bottle</string>
+    <string name="gas_empty">No bottle in use. Log the one you\'re using now to start.</string>
+    <string name="gas_no_forecast">The run-out forecast appears once you have finished a bottle.</string>
+    <string name="gas_in_use_since">In use since</string>
+    <string name="gas_runs_out_on">Should run out on</string>
+    <string name="gas_previous">Previous bottle lasted</string>
+    <string name="gas_days_of">%1$d / %2$d days</string>
+    <plurals name="days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="gas_log">Log a new bottle</string>
+    <string name="gas_log_explanation">This also ends the bottle in use.</string>
+    <string name="gas_started_on">Started on</string>
+    <string name="gas_price">Price</string>
+    <string name="gas_date_future">Can\'t be after today</string>
+    <string name="gas_date_too_early">Can\'t be before %1$s, when the bottle in use was started</string>
+    <string name="gas_calendar">Calendar</string>
+    <string name="gas_calendar_today">Today</string>
+    <string name="gas_calendar_start">New bottle</string>
+    <string name="gas_calendar_run_out">Should run out</string>
+    <string name="gas_previous_month">Previous month</string>
+    <string name="gas_next_month">Next month</string>
+
+    <string name="profile_details">Personal information</string>
+    <string name="profile_first_name">First name</string>
+    <string name="profile_last_name">Last name</string>
+    <string name="profile_salary">Monthly salary</string>
+    <string name="profile_no_salary">Not filled in</string>
+    <string name="profile_edit_salary">Edit salary</string>
+    <string name="profile_new_salary">New salary</string>
+    <string name="profile_show_salary">Show the salary</string>
+    <string name="profile_hide_salary">Hide the salary</string>
 
     <string name="tab_dashboard">Dashboard</string>
     <string name="tab_withdrawals">Withdrawals</string>
     <string name="tab_gas">Gas</string>
     <string name="tab_profile">Profile</string>
-    <string name="coming_soon">This screen is coming in a later version.</string>
     <string name="sign_out">Sign out</string>
 </resources>

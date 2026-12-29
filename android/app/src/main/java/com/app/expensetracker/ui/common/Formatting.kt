@@ -69,4 +69,6 @@ fun formatWeek(monday: LocalDate): String {
 
 fun formatMonth(date: Instant, zone: ZoneId = ZoneId.systemDefault()): String = MONTH.format(date.atZone(zone))
 
+fun formatMonth(date: LocalDate): String = MONTH.format(date)
+
 private val AMOUNT = Regex("\\d{1,15}(\\.\\d*)?")
