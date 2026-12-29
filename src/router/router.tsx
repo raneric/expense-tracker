@@ -2,7 +2,13 @@ import { createBrowserRouter } from 'react-router-dom';
 import Login from '../ui/features/login/Login';
 import Main from '../ui/features/Main';
 import Error from '../ui/features/shared/error/Error';
-import { Dashboard, Gas, Profile, WithdrawalHistory } from './lazyPages';
+import {
+  Dashboard,
+  Gas,
+  Grocery,
+  Profile,
+  WithdrawalHistory,
+} from './lazyPages';
 import { AppRoutes } from './routes';
 
 const router = createBrowserRouter([
@@ -22,6 +28,10 @@ const router = createBrowserRouter([
       {
         element: <WithdrawalHistory />,
         path: AppRoutes.WITHDRAWS,
+      },
+      {
+        element: <Grocery />,
+        path: AppRoutes.GROCERY,
       },
       {
         element: <Profile />,

@@ -3,6 +3,7 @@ import type { DocumentData } from 'firebase/firestore';
 import type {
   DataMapper,
   GasEvent,
+  GroceryItem,
   Saving,
   User,
   UserInfo,
@@ -53,6 +54,18 @@ export const gasEventsDataMapper: DataMapper<DocumentData, GasEvent> = (
     price: doc.data().price,
   };
 };
+
+export const groceryItemDataMapper: DataMapper<DocumentData, GroceryItem> = (
+  doc: DocumentData
+): GroceryItem => ({
+  id: doc.id,
+  ownerId: doc.data().ownerId,
+  name: doc.data().name,
+  isChecked: doc.data().isChecked,
+  quantity: doc.data().quantity,
+  unitPrice: doc.data().unitPrice,
+  createdAt: doc.data().createdAt.toDate(),
+});
 
 export const savingDataMapper: DataMapper<DocumentData, Saving> = (
   doc: DocumentData

@@ -1,0 +1,113 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return resource.data.ownerId == request.auth.uid;
+    }
+
+    function isCreatingOwnDocument() {
+      return request.resource.data.ownerId == request.auth.uid;
+    }
+
+    match /withdrawals/{withdrawalId} {
+      allow read, delete: if isSignedIn() && isOwner();
+
+      allow create: if isSignedIn()
+        && isCreatingOwnDocument();
+
+      allow update: if isSignedIn()
+        && isOwner()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    match /withdrawals_dev/{withdrawalId} {
+      allow create: if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid;
+
+      allow read, update, delete: if request.auth != null
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    match /users_dev/{userId} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == userId;
+    }
+
+    match /gas_events/{id} {
+      allow read, delete: if isSignedIn() && isOwner();
+
+      allow create: if isSignedIn()
+        && isCreatingOwnDocument();
+
+      allow update: if isSignedIn()
+        && isOwner()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    match /gas_events_dev/{id} {
+      allow read, delete: if isSignedIn() && isOwner();
+
+      allow create: if isSignedIn()
+        && isCreatingOwnDocument();
+
+      allow update: if isSignedIn()
+        && isOwner()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    match /saving/{id} {
+      allow read, delete: if isSignedIn() && isOwner();
+
+      allow create: if isSignedIn()
+        && isCreatingOwnDocument();
+
+      allow update: if isSignedIn()
+        && isOwner()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    match /saving_dev/{id} {
+      allow read, delete: if isSignedIn() && isOwner();
+
+      allow create: if isSignedIn()
+        && isCreatingOwnDocument();
+
+      allow update: if isSignedIn()
+        && isOwner()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    match /grocery_items/{id} {
+      allow read, delete: if isSignedIn() && isOwner();
+
+      allow create: if isSignedIn()
+        && isCreatingOwnDocument();
+
+      allow update: if isSignedIn()
+        && isOwner()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+
+    match /grocery_items_dev/{id} {
+      allow read, delete: if isSignedIn() && isOwner();
+
+      allow create: if isSignedIn()
+        && isCreatingOwnDocument();
+
+      allow update: if isSignedIn()
+        && isOwner()
+        && request.resource.data.ownerId == resource.data.ownerId;
+    }
+  }
+}

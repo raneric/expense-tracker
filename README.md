@@ -22,6 +22,7 @@ Expense Tracker is a React and TypeScript application designed to help users man
 
 ```text
 .github/workflows/ci-cd.yaml      # CI/CD pipeline for Firebase Hosting deployments
+firestore.rules                  # Firestore security rules (published by hand in the Firebase console)
 
 src/
 ├── router/                       # Application routing with react router dom
@@ -39,6 +40,7 @@ src/
 │   ├── BaseRepository.ts
 │   ├── RepositoryRegistry.ts
 │   ├── gasEvents/
+│   ├── grocery/
 │   ├── saving/
 │   ├── UsersInfo/
 │   └── Withdrawals/
@@ -50,6 +52,7 @@ src/
 │   └── features/
 │       ├── dashboard/
 │       ├── gas/
+│       ├── grocery/
 │       ├── login/
 │       ├── profile/
 │       ├── shared/

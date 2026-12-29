@@ -14,6 +14,7 @@ export const REPOSITORY_LIST = {
   UserInfo: 'userInfo',
   GasEvent: 'gasEvent',
   Saving: 'saving',
+  Grocery: 'grocery',
 };
 
 export const DRAWER_COLLAPSED_WIDTH = 72;

@@ -7,6 +7,7 @@ import {
   getDocFromCache,
   getDocs,
   getDocsFromCache,
+  onSnapshot,
   Query,
   query,
   QueryConstraint,
@@ -14,6 +15,7 @@ import {
   writeBatch,
   type DocumentData,
   type WithFieldValue,
+  type WriteBatch,
 } from 'firebase/firestore';
 import { firestoreDb } from '../../config/firebase';
 import type DataProvider from './DataProvider';
@@ -128,18 +130,43 @@ export default class FirestoreDataProvider<
   }
 
   /**
-   * Applies all creates and updates in a single Firestore write batch, so
-   * either every change is saved or none is.
+   * Listens to the documents matching the query constraints. Results come
+   * from the offline cache first, so changes made on this device show
+   * immediately even without a connection.
+   */
+  subscribe(
+    queryConstraints: QueryConstraint[],
+    onData: (data: T[]) => void,
+    onError: (error: unknown) => void
+  ): () => void {
+    return onSnapshot(
+      query(this.getCollectionReference(), ...queryConstraints),
+      (snapshot) => onData(snapshot.docs.map(this.dataMapper)),
+      onError
+    );
+  }
+
+  /**
+   * Applies all creates, updates and deletes in a single Firestore write
+   * batch, so either every change is saved or none is.
    *
-   * @param operations Entities to create, and entities to update by id.
+   * @param operations Entities to create, to update by id, and ids to delete.
    * @returns A promise that resolves when the batch has been committed.
    */
-  async commitBatch({
-    creates = [],
-    updates = [],
-  }: BatchOperations<T>): Promise<void> {
+  async commitBatch(operations: BatchOperations<T>): Promise<void> {
     const batch = writeBatch(firestoreDb);
+    this.addToBatch(batch, operations);
+    await withWriteTimeout(batch.commit(), 8000);
+  }
 
+  /**
+   * Adds operations on this collection to an existing batch without
+   * committing it, so one batch can cover several collections.
+   */
+  addToBatch(
+    batch: WriteBatch,
+    { creates = [], updates = [], deletes = [] }: BatchOperations<T>
+  ): void {
     creates.forEach((data) => {
       batch.set(doc(this.getCollectionReference()), data);
     });
@@ -148,7 +175,9 @@ export default class FirestoreDataProvider<
       batch.update(this.getDocReference(id), data);
     });
 
-    await withWriteTimeout(batch.commit(), 8000);
+    deletes.forEach((id) => {
+      batch.delete(this.getDocReference(id));
+    });
   }
 
   /**

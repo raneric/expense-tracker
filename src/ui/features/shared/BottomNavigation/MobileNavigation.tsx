@@ -27,6 +27,14 @@ export default function MobileNavigation() {
             label={route.name}
             icon={route.icon}
             value={route.path}
+            // MUI's 80px minimum makes five tabs wider than a 360px phone
+            sx={{
+              minWidth: 0,
+              px: 0.5,
+              '& .MuiBottomNavigationAction-label.Mui-selected': {
+                fontSize: '0.75rem',
+              },
+            }}
           />
         )
       )}
