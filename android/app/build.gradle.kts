@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -5,6 +7,19 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
     alias(libs.plugins.google.services)
+}
+
+// Raise this for every release. Android only installs an update over an older
+// app when the version code is not lower, so the code is worked out from it.
+val appVersion = "0.3.0"
+val appVersionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
+    major * 10_000 + minor * 100 + patch
+}
+
+// The signing key is never in git. See "Release" in the README.
+val signingFile = rootProject.layout.projectDirectory.file("keystore.properties")
+val signing = Properties().apply {
+    providers.fileContents(signingFile).asText.orNull?.let { load(it.reader()) }
 }
 
 android {
@@ -17,8 +32,19 @@ android {
         applicationId = "com.app.expensetracker"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersion
+    }
+
+    signingConfigs {
+        if (signing.isNotEmpty()) {
+            create("release") {
+                storeFile = rootProject.file(signing.getProperty("storeFile"))
+                storePassword = signing.getProperty("storePassword")
+                keyAlias = signing.getProperty("keyAlias")
+                keyPassword = signing.getProperty("storePassword")
+            }
+        }
     }
 
     buildTypes {
@@ -31,6 +57,8 @@ android {
         }
         // Real build: uses the live collections.
         release {
+            // Without a key, as in pull request checks, the APK is left unsigned.
+            signingConfig = signingConfigs.findByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))

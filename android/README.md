@@ -29,6 +29,44 @@ cp app/google-services.placeholder.json app/google-services.json
 
 Both can be installed on the same phone. The test build is named "Expense Tracker Dev".
 
+## Release
+
+The release build uses your live data. Every version must be signed with the same key, or Android refuses to install it over the previous one.
+
+### Create the signing key, once
+
+Run this in `android/`. If `keytool` isn't found, use the one in Android Studio's `jbr/bin` folder. It asks for a password, then your name, which you can leave blank.
+
+```sh
+keytool -genkeypair -keystore release.jks -alias expense-tracker -keyalg RSA -keysize 4096 -validity 10000
+```
+
+Back up `release.jks` and its password somewhere safe, not only on this computer. If you lose them, you can't update the installed app, only uninstall it and start again. Git ignores the file.
+
+### Build on your computer
+
+Create `android/keystore.properties`, which Git also ignores. Write any `\` in the password as `\\`.
+
+```properties
+storeFile=release.jks
+storePassword=your password
+keyAlias=expense-tracker
+```
+
+Then run `./gradlew assembleRelease` (`.\gradlew assembleRelease` in Windows PowerShell). The signed app is `app/build/outputs/apk/release/app-release.apk`.
+
+To install it, connect the phone with USB debugging on and run:
+
+```sh
+adb install -r app/build/outputs/apk/release/app-release.apk
+```
+
+If `adb` isn't found, use the one in the Android SDK's `platform-tools` folder. You can also copy the file to the phone and open it there.
+
+### Version numbers
+
+Raise `appVersion` in `app/build.gradle.kts` before each release. The version code that Android compares is worked out from it, so 1.2.3 becomes 10203. Keep the last two numbers under 100.
+
 ## Structure
 
 ```text
