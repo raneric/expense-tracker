@@ -92,7 +92,8 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.ui.tooling.preview)
     debugImplementation(libs.compose.ui.tooling)
-
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-analytics")
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.biometric.compose)
     implementation(libs.androidx.core.splashscreen)
