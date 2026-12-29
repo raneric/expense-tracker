@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => ({
   rememberReasons: vi.fn(),
   user: { id: 'user-1', email: 'user@example.com' },
   reasons: ['Milk'],
+  isDesktop: false,
 }));
 
 vi.mock('firebase/firestore', () => ({ where: vi.fn() }));
@@ -33,6 +34,9 @@ vi.mock('../../contexts/withdrawalsRetrieval/WithdrawalContext', () => ({
     load: mocks.load,
     rememberReasons: mocks.rememberReasons,
   }),
+}));
+vi.mock('../../hooks/useResponsive', () => ({
+  useResponsive: () => ({ isDesktop: mocks.isDesktop }),
 }));
 vi.mock('../../repositories/RepositoryRegistry', () => ({
   RepositoryRegistry: { get: () => mocks.repository },
@@ -69,6 +73,7 @@ const renderWith = (items: GroceryItem[]) => {
 describe('Grocery', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    mocks.isDesktop = false;
     mocks.repository.createOne.mockResolvedValue(undefined);
     mocks.repository.updateOne.mockResolvedValue(undefined);
     mocks.repository.deleteByUnique.mockResolvedValue(undefined);
@@ -188,6 +193,23 @@ describe('Grocery', () => {
   it('disables Finish while nothing is checked', () => {
     renderWith([milk]);
     expect(screen.getByRole('button', { name: 'Finish' })).toBeDisabled();
+  });
+
+  it('puts the add form and the total inside the two desktop columns', async () => {
+    const user = userEvent.setup();
+    mocks.isDesktop = true;
+    renderWith([milk, rice]);
+
+    const toBuy = screen.getByRole('region', { name: 'To buy' });
+    const cart = screen.getByRole('region', { name: 'In the cart' });
+
+    await user.type(within(toBuy).getByLabelText('Add an item'), 'Eggs{Enter}');
+    expect(mocks.repository.createOne).toHaveBeenCalledTimes(1);
+
+    const summary = within(cart).getByText('Total').parentElement;
+    expect(summary).toHaveTextContent(/12\s000 Ar/);
+    await user.click(within(cart).getByRole('button', { name: 'Finish' }));
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
   });
 
   it('shows why the list could not load, and stops listening on leave', () => {
