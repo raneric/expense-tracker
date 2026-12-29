@@ -120,6 +120,29 @@
     <string name="gas_previous_month">Previous month</string>
     <string name="gas_next_month">Next month</string>
 
+    <string name="grocery_title">Grocery list</string>
+    <string name="grocery_in_cart">In the cart (%1$d)</string>
+    <string name="grocery_cart_empty">Check an item to add it here with its price.</string>
+    <string name="grocery_add_to_cart">Add to cart</string>
+    <string name="grocery_edit">Edit %1$s</string>
+    <string name="grocery_to_buy">To buy (%1$d)</string>
+    <string name="grocery_to_buy_empty">Nothing left to buy.</string>
+    <string name="grocery_add_item">Add an item</string>
+    <string name="grocery_add">Add</string>
+    <string name="grocery_remove">Remove %1$s</string>
+    <string name="grocery_already_listed">%1$s is already on the list</string>
+    <string name="grocery_item">Item</string>
+    <string name="grocery_quantity">Quantity</string>
+    <string name="grocery_unit_price">Unit price</string>
+    <string name="grocery_above_zero">Must be above 0</string>
+    <string name="grocery_total">Total</string>
+    <string name="grocery_total_of">Total: %1$s</string>
+    <string name="grocery_finish">Finish</string>
+    <string name="grocery_finish_title">Finish shopping</string>
+    <string name="grocery_store">Store (optional)</string>
+    <string name="grocery_create_withdrawal">Create withdrawal</string>
+    <string name="grocery_withdrawal_created">Withdrawal created</string>
+
     <string name="profile_details">Personal information</string>
     <string name="profile_first_name">First name</string>
     <string name="profile_last_name">Last name</string>
@@ -132,6 +155,7 @@
 
     <string name="tab_dashboard">Dashboard</string>
     <string name="tab_withdrawals">Withdrawals</string>
+    <string name="tab_grocery">Grocery</string>
     <string name="tab_gas">Gas</string>
     <string name="tab_profile">Profile</string>
     <string name="sign_out">Sign out</string>

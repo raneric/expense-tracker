@@ -73,12 +73,13 @@ Raise `appVersion` in `app/build.gradle.kts` before each release. The version co
 app/src/main/java/com/app/expensetracker/
 ├── data/        # Repositories in front of Firebase
 ├── di/          # Hilt bindings
-├── model/       # Withdrawals, savings, gas, periods and the dashboard calculations
+├── model/       # Withdrawals, savings, gas, groceries, periods and the dashboard calculations
 └── ui/
     ├── common/  # Formats and fields shared by the screens
     ├── dashboard/
     ├── editor/  # Add or edit a withdrawal
     ├── gas/
+    ├── grocery/
     ├── login/
     ├── main/    # Top bar, bottom tabs and navigation
     ├── profile/

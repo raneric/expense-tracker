@@ -1,5 +1,6 @@
 package com.app.expensetracker.data.withdrawals
 
+import com.app.expensetracker.data.auth.User
 import com.app.expensetracker.data.firestore.toTimestamp
 import com.app.expensetracker.model.Withdrawal
 import com.app.expensetracker.model.WithdrawalDetail
@@ -28,6 +29,10 @@ internal fun withdrawalFromMap(id: String, data: Map<String, Any?>, isPending: B
         isPending = isPending,
     )
 }
+
+/** The fields of a new document. */
+internal fun Withdrawal.toNewMap(owner: User): Map<String, Any> =
+    toMap() + mapOf("ownerId" to owner.id, "email" to owner.email)
 
 /** The fields the user can edit. `ownerId` and `email` are only written on creation. */
 internal fun Withdrawal.toMap(): Map<String, Any> = mapOf(

@@ -11,4 +11,5 @@ class Collections(suffix: String = BuildConfig.COLLECTION_SUFFIX) {
     val saving = "saving$suffix"
     val gasEvents = "gas_events$suffix"
     val users = "users$suffix"
+    val groceryItems = "grocery_items$suffix"
 }

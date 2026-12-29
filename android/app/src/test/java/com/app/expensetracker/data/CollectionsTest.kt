@@ -14,6 +14,7 @@ class CollectionsTest {
         assertEquals("saving_dev", collections.saving)
         assertEquals("gas_events_dev", collections.gasEvents)
         assertEquals("users_dev", collections.users)
+        assertEquals("grocery_items_dev", collections.groceryItems)
     }
 
     @Test
@@ -24,5 +25,6 @@ class CollectionsTest {
         assertEquals("saving", collections.saving)
         assertEquals("gas_events", collections.gasEvents)
         assertEquals("users", collections.users)
+        assertEquals("grocery_items", collections.groceryItems)
     }
 }

@@ -58,11 +58,10 @@ class FirestoreWithdrawalRepository @Inject constructor(
             .sorted()
 
     override fun save(owner: User, withdrawal: Withdrawal) {
-        val fields = withdrawal.toMap()
         if (withdrawal.id == null) {
-            writes.watch(collection.add(fields + mapOf("ownerId" to owner.id, "email" to owner.email)))
+            writes.watch(collection.add(withdrawal.toNewMap(owner)))
         } else {
-            writes.watch(collection.document(withdrawal.id).update(fields))
+            writes.watch(collection.document(withdrawal.id).update(withdrawal.toMap()))
         }
     }
 
