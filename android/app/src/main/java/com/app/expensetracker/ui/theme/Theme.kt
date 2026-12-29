@@ -43,3 +43,6 @@ private val LightColors = lightColorScheme(
 fun ExpenseTrackerTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = LightColors, content = content)
 }
+
+/** Marks forecasts. A darker shade of the website's warning colour, readable as text. */
+val ForecastOrange = Color(0xFFC25700)

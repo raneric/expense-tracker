@@ -2,21 +2,33 @@ package com.app.expensetracker.ui
 
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import com.app.expensetracker.data.auth.AuthFailure
+import com.app.expensetracker.model.Withdrawal
+import com.app.expensetracker.ui.editor.EditorActions
+import com.app.expensetracker.ui.editor.EditorForm
+import com.app.expensetracker.ui.editor.EditorScreen
+import com.app.expensetracker.ui.editor.EditorUiState
 import com.app.expensetracker.ui.login.LoginMessage
 import com.app.expensetracker.ui.login.LoginScreen
 import com.app.expensetracker.ui.login.LoginUiState
-import com.app.expensetracker.ui.main.MainScreen
+import com.app.expensetracker.ui.main.HomeScreen
 import com.app.expensetracker.ui.theme.ExpenseTrackerTheme
+import com.app.expensetracker.ui.withdrawals.WithdrawalsScreen
+import com.app.expensetracker.ui.withdrawals.WithdrawalsUiState
+import com.app.expensetracker.withdrawal
+import java.time.LocalDate
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -52,7 +64,7 @@ class ScreensTest {
 
     @Test
     fun `back returns to the dashboard, then leaves the app`() {
-        compose.setContent { ExpenseTrackerTheme { MainScreen(onSignOut = {}) } }
+        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = {}, withdrawals = {}) } }
         tab("Dashboard").assertIsSelected()
 
         tab("Gas").performClick()
@@ -70,8 +82,65 @@ class ScreensTest {
     @Test
     fun `sign out is reachable from the top bar`() {
         var signedOut = false
-        compose.setContent { ExpenseTrackerTheme { MainScreen(onSignOut = { signedOut = true }) } }
+        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = { signedOut = true }, withdrawals = {}) } }
         compose.onNodeWithContentDescription("Sign out").performClick()
         assertTrue(signedOut)
+    }
+
+    private fun showWithdrawals(
+        vararg withdrawals: Withdrawal,
+        onMarkDone: (Withdrawal) -> Unit = {},
+        onDelete: (Withdrawal) -> Unit = {},
+    ) = compose.setContent {
+        ExpenseTrackerTheme {
+            WithdrawalsScreen(
+                state = WithdrawalsUiState(withdrawals = withdrawals.toList()),
+                writeFailure = null,
+                onPeriodChange = {},
+                onAdd = {},
+                onEdit = {},
+                onMarkDone = onMarkDone,
+                onDelete = onDelete,
+                onRetry = {},
+                onWriteFailureShown = {},
+            )
+        }
+    }
+
+    @Test
+    fun `deleting asks first`() {
+        val deleted = mutableListOf<Withdrawal>()
+        val item = withdrawal()
+        showWithdrawals(item, onDelete = { deleted += it })
+
+        compose.onNodeWithContentDescription("More actions").performClick()
+        compose.onNodeWithText("Delete").performClick()
+        assertTrue(deleted.isEmpty())
+
+        compose.onNodeWithText("Delete").performClick()
+        assertEquals(listOf(item), deleted)
+    }
+
+    @Test
+    fun `only forecasts can be marked as done`() {
+        showWithdrawals(withdrawal(id = "a"), withdrawal(id = "b", isForecast = true))
+        compose.onAllNodesWithText("Mark as done").assertCountEquals(1)
+    }
+
+    @Test
+    fun `closing the form with changes asks first`() {
+        var closed = false
+        val state = EditorUiState(
+            isNew = true,
+            form = EditorForm(date = LocalDate.of(2026, 12, 15)),
+            hasChanges = true,
+        )
+        compose.setContent {
+            ExpenseTrackerTheme { EditorScreen(state, EditorActions(onClose = { closed = true })) }
+        }
+        compose.onNodeWithContentDescription("Close").performClick()
+        assertFalse(closed)
+        compose.onNodeWithText("Discard").performClick()
+        assertTrue(closed)
     }
 }

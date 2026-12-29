@@ -1,97 +1,56 @@
 package com.app.expensetracker.ui.main
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
-import com.app.expensetracker.R
-import com.app.expensetracker.ui.theme.ExpenseTrackerTheme
+import com.app.expensetracker.ui.editor.EditorRoute
+import com.app.expensetracker.ui.withdrawals.WithdrawalsRoute
+import kotlinx.serialization.Serializable
 
-@OptIn(ExperimentalMaterial3Api::class)
+// Not private: saving the back stack finds these by reflection, which crashes on private classes.
+@Serializable
+internal data object Home : NavKey
+
+/** Adds a withdrawal when [withdrawalId] is null. */
+@Serializable
+internal data class Editor(val withdrawalId: String?) : NavKey
+
+/** Everything behind the login: the tabs, and the screens that cover them. */
 @Composable
 fun MainScreen(onSignOut: () -> Unit) {
-    val backStack = rememberNavBackStack(Tab.Dashboard)
-    val current = backStack.last() as Tab
+    val backStack = rememberNavBackStack(Home)
 
-    // Back from any other tab returns to the dashboard, and back again leaves the app.
-    fun select(tab: Tab) {
-        if (tab == current) return
-        if (tab != Tab.Dashboard) backStack.add(tab)
-        if (current != Tab.Dashboard) backStack.remove(current)
+    fun open(screen: NavKey) {
+        // Ignore a second tap while the first screen is still opening.
+        if (backStack.last() == Home) backStack.add(screen)
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(current.label)) },
-                actions = {
-                    IconButton(onClick = onSignOut) {
-                        Icon(
-                            painter = painterResource(R.drawable.ic_sign_out),
-                            contentDescription = stringResource(R.string.sign_out),
-                        )
-                    }
-                },
-            )
-        },
-        bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { tab ->
-                    NavigationBarItem(
-                        selected = tab == current,
-                        onClick = { select(tab) },
-                        icon = { Icon(painterResource(tab.icon), contentDescription = null) },
-                        label = { Text(stringResource(tab.label)) },
+    fun close() {
+        if (backStack.size > 1) backStack.removeLastOrNull()
+    }
+
+    NavDisplay(
+        backStack = backStack,
+        onBack = ::close,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            // Each screen gets its own ViewModel, so every form starts fresh.
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider {
+            entry<Home> {
+                HomeScreen(onSignOut) {
+                    WithdrawalsRoute(
+                        onAdd = { open(Editor(withdrawalId = null)) },
+                        onEdit = { open(Editor(it.id)) },
                     )
                 }
             }
+            entry<Editor> { key -> EditorRoute(key.withdrawalId, onClose = ::close) }
         },
-    ) { padding ->
-        NavDisplay(
-            backStack = backStack,
-            onBack = { backStack.removeLastOrNull() },
-            modifier = Modifier.padding(padding),
-            entryProvider = entryProvider {
-                entry<Tab> { ComingSoon() }
-            },
-        )
-    }
-}
-
-/** Stands in for each screen until its own phase replaces it. */
-@Composable
-private fun ComingSoon() {
-    Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
-        Text(
-            text = stringResource(R.string.coming_soon),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun MainScreenPreview() {
-    ExpenseTrackerTheme { MainScreen(onSignOut = {}) }
+    )
 }
