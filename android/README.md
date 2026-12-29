@@ -41,7 +41,7 @@ Run this in `android/`. If `keytool` isn't found, use the one in Android Studio'
 keytool -genkeypair -keystore release.jks -alias expense-tracker -keyalg RSA -keysize 4096 -validity 10000
 ```
 
-Back up `release.jks` and its password somewhere safe outside GitHub. If you lose them, you can't update the installed app, only uninstall it and start again. Git ignores the file.
+Back up `release.jks` and its password somewhere safe, not only on this computer. If you lose them, you can't update the installed app, only uninstall it and start again. Git ignores the file.
 
 ### Build on your computer
 
@@ -53,37 +53,15 @@ storePassword=your password
 keyAlias=expense-tracker
 ```
 
-Then run `./gradlew assembleRelease`. The signed app is `app/build/outputs/apk/release/app-release.apk`.
+Then run `./gradlew assembleRelease` (`.\gradlew assembleRelease` in Windows PowerShell). The signed app is `app/build/outputs/apk/release/app-release.apk`.
 
-### Build on GitHub
-
-The `android-release` workflow runs the tests, builds the signed app and sends it to your phone through Firebase App Distribution. This repository is public, so the workflow never saves the app on GitHub.
-
-Set it up once:
-
-1. In the Firebase console, open **App Distribution**, choose `com.app.expensetracker` and click **Get started**.
-2. In the Google Cloud console, open **IAM** and give the **Firebase App Distribution Admin** role to the service account in the `FIREBASE_SERVICE_ACCOUNT` secret. Website deploys already use it.
-3. In the GitHub repository, open **Settings > Secrets and variables > Actions** and add:
-
-| Secret | Value |
-| --- | --- |
-| `ANDROID_GOOGLE_SERVICES` | Everything in your `google-services.json` |
-| `ANDROID_KEYSTORE_BASE64` | `release.jks` as text, from the command below |
-| `ANDROID_KEYSTORE_PASSWORD` | The key's password |
-| `ANDROID_TESTERS` | The email to send the app to. Separate several with commas |
+To install it, connect the phone with USB debugging on and run:
 
 ```sh
-# Windows PowerShell: copies the text to the clipboard
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("$PWD\release.jks")) | Set-Clipboard
-
-# macOS
-base64 -i release.jks | pbcopy
-
-# Linux: prints the text
-base64 -w0 release.jks
+adb install -r app/build/outputs/apk/release/app-release.apk
 ```
 
-To release, open **Actions > android-release** on GitHub and click **Run workflow** on `main`.
+If `adb` isn't found, use the one in the Android SDK's `platform-tools` folder. You can also copy the file to the phone and open it there.
 
 ### Version numbers
 
