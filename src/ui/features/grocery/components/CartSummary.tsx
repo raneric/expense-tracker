@@ -7,7 +7,7 @@ interface CartSummaryProps {
   onFinish: () => void;
 }
 
-/** Total and Finish button at the bottom of the desktop cart column. */
+/** Total and Finish button at the bottom of the cart. */
 export default function CartSummary({
   total,
   isEmpty,

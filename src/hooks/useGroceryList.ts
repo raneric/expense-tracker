@@ -71,17 +71,22 @@ export default function useGroceryList() {
     [show]
   );
 
+  const findItemToBuy = useCallback(
+    (name: string) =>
+      items.find(
+        (item) =>
+          !item.isChecked && item.name.toLowerCase() === name.toLowerCase()
+      ),
+    [items]
+  );
+
   /** Adds an item to buy. Returns false when there was nothing to add. */
   const addItem = useCallback(
     (typedName: string): boolean => {
       const name = normalizeItemName(typedName, reasons);
       if (!name || !userId) return false;
 
-      const isAlreadyListed = items.some(
-        (item) =>
-          !item.isChecked && item.name.toLowerCase() === name.toLowerCase()
-      );
-      if (isAlreadyListed) {
+      if (findItemToBuy(name)) {
         show(`${name} is already on the list`, 'info');
         return false;
       }
@@ -98,7 +103,7 @@ export default function useGroceryList() {
       );
       return true;
     },
-    [groceryRepository, items, reasons, reportFailure, show, userId]
+    [findItemToBuy, groceryRepository, reasons, reportFailure, show, userId]
   );
 
   const checkItem = useCallback(
@@ -107,6 +112,41 @@ export default function useGroceryList() {
         groceryRepository.updateOne({ ...item, ...purchase, isChecked: true })
       ),
     [groceryRepository, reportFailure]
+  );
+
+  /**
+   * Adds something bought that wasn't planned straight to the cart. If it was
+   * on the list after all, that item is checked, so it isn't left to buy.
+   */
+  const addToCart = useCallback(
+    (typedName: string, purchase: GroceryPurchase) => {
+      const name = normalizeItemName(typedName, reasons);
+      if (!name || !userId) return;
+
+      const listedItem = findItemToBuy(name);
+      if (listedItem) {
+        checkItem(listedItem, purchase);
+        return;
+      }
+
+      reportFailure(
+        groceryRepository.createOne({
+          ownerId: userId,
+          name,
+          isChecked: true,
+          ...purchase,
+          createdAt: new Date(),
+        })
+      );
+    },
+    [
+      checkItem,
+      findItemToBuy,
+      groceryRepository,
+      reasons,
+      reportFailure,
+      userId,
+    ]
   );
 
   /** Puts an item back. Its quantity and price stay for the next check. */
@@ -160,6 +200,7 @@ export default function useGroceryList() {
     errorMessage,
     reasons,
     addItem,
+    addToCart,
     checkItem,
     uncheckItem,
     removeItem,

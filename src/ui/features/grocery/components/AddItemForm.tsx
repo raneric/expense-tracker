@@ -1,6 +1,7 @@
 import AddIcon from '@mui/icons-material/Add';
-import { Autocomplete, Button, Stack, TextField } from '@mui/material';
+import { Button, Stack } from '@mui/material';
 import { useState } from 'react';
+import ItemNameField from './ItemNameField';
 
 interface AddItemFormProps {
   suggestions: string[];
@@ -23,22 +24,12 @@ export default function AddItemForm({ suggestions, onAdd }: AddItemFormProps) {
       spacing={1}
       onSubmit={handleSubmit}
     >
-      <Autocomplete
-        freeSolo
-        fullWidth
+      <ItemNameField
+        label="Add an item"
         size="small"
-        // Only suggest once something is typed, so the list doesn't cover
-        // the page each time the field gets focus
-        options={name.trim() ? suggestions : []}
-        value={null}
-        inputValue={name}
-        onInputChange={(_, value) => setName(value)}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            label="Add an item"
-          />
-        )}
+        value={name}
+        suggestions={suggestions}
+        onChange={setName}
       />
       <Button
         type="submit"

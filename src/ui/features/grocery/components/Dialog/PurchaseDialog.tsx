@@ -13,37 +13,45 @@ import type { GroceryItem, GroceryPurchase } from '../../../../../type/AppType';
 import { toLocalMgCurrency } from '../../../../../utils/formatterUtilities';
 import { getLineTotal } from '../../../../../utils/groceryUtilities';
 import DialogHeader from '../../../shared/Dialog/DialogHeader';
+import ItemNameField from '../ItemNameField';
 
 interface PurchaseDialogProps {
-  item: GroceryItem;
+  /** The item being bought. Left out for one that isn't on the list yet. */
+  item?: GroceryItem;
+  /** Names suggested when there is no item. */
+  suggestions?: string[];
   onClose: () => void;
-  onSubmit: (purchase: GroceryPurchase) => void;
+  onSubmit: (purchase: GroceryPurchase, name: string) => void;
 }
 
 /**
- * Asks how many of an item were bought and at what unit price. Mount it with
- * the item's id as `key` so each item starts from its own values.
+ * Asks how many of an item were bought and at what unit price, and for its
+ * name when it isn't on the list yet. Mount it with the item's id as `key` so
+ * each item starts from its own values.
  */
 export default function PurchaseDialog({
   item,
+  suggestions = [],
   onClose,
   onSubmit,
 }: PurchaseDialogProps) {
   // Kept as text so a field can be empty while typing
-  const [quantity, setQuantity] = useState(String(item.quantity));
+  const [quantity, setQuantity] = useState(String(item?.quantity ?? 1));
   const [unitPrice, setUnitPrice] = useState(
-    item.unitPrice > 0 ? String(item.unitPrice) : ''
+    item?.unitPrice ? String(item.unitPrice) : ''
   );
+  const [name, setName] = useState(item?.name ?? '');
 
   const purchase = {
     quantity: Number(quantity),
     unitPrice: Number(unitPrice),
   };
-  const isValid = purchase.quantity > 0 && purchase.unitPrice > 0;
+  const hasPrice = purchase.quantity > 0 && purchase.unitPrice > 0;
+  const isValid = hasPrice && name.trim() !== '';
 
   const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (isValid) onSubmit(purchase);
+    if (isValid) onSubmit(purchase, name);
   };
 
   return (
@@ -55,7 +63,7 @@ export default function PurchaseDialog({
       aria-labelledby="purchase-dialog-title"
     >
       <DialogHeader>
-        <span id="purchase-dialog-title">{item.name}</span>
+        <span id="purchase-dialog-title">{item?.name ?? 'Add to cart'}</span>
       </DialogHeader>
       <DialogContent>
         <Box
@@ -63,6 +71,17 @@ export default function PurchaseDialog({
           noValidate
           onSubmit={handleSubmit}
         >
+          {!item && (
+            <Box sx={{ mt: 2 }}>
+              <ItemNameField
+                label="Item"
+                value={name}
+                suggestions={suggestions}
+                onChange={setName}
+                autoFocus
+              />
+            </Box>
+          )}
           <Stack
             direction="row"
             spacing={2}
@@ -85,7 +104,7 @@ export default function PurchaseDialog({
               value={unitPrice}
               onChange={(e) => setUnitPrice(e.target.value)}
               error={unitPrice !== '' && !(purchase.unitPrice > 0)}
-              autoFocus
+              autoFocus={Boolean(item)}
               fullWidth
               slotProps={{
                 htmlInput: { min: 0, step: 'any', inputMode: 'decimal' },
@@ -102,7 +121,7 @@ export default function PurchaseDialog({
             sx={{ mt: 2, fontWeight: 700 }}
             aria-live="polite"
           >
-            Total: {toLocalMgCurrency(isValid ? getLineTotal(purchase) : 0)}
+            Total: {toLocalMgCurrency(hasPrice ? getLineTotal(purchase) : 0)}
           </Typography>
 
           <Stack

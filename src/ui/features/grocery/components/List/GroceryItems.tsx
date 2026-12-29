@@ -1,5 +1,6 @@
 import { DeleteForever, Edit } from '@mui/icons-material';
 import {
+  Box,
   Card,
   Checkbox,
   Chip,
@@ -29,6 +30,8 @@ interface GroceryItemsProps {
   onEdit?: (item: GroceryItem) => void;
   /** Given for items still to buy. */
   onRemove?: (item: GroceryItem) => void;
+  /** Shown at the end of the title row. */
+  action?: React.ReactNode;
   /** Shown between the title and the items. */
   header?: React.ReactNode;
   /** Shown below the items. */
@@ -42,6 +45,7 @@ export default function GroceryItems({
   onToggle,
   onEdit,
   onRemove,
+  action,
   header,
   footer,
 }: GroceryItemsProps) {
@@ -54,33 +58,27 @@ export default function GroceryItems({
       aria-label={title}
       sx={{ borderRadius: 3, p: isDesktop ? 2.5 : 2 }}
     >
-      {isDesktop ? (
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{ alignItems: 'center', mb: 1.5 }}
+      <Stack
+        direction="row"
+        useFlexGap
+        spacing={1}
+        sx={{ alignItems: 'center', flexWrap: 'wrap', mb: 1 }}
+      >
+        <Typography
+          component="h2"
+          variant={isDesktop ? 'h6' : 'subtitle1'}
+          sx={{ fontWeight: 700, whiteSpace: 'nowrap' }}
         >
-          <Typography
-            component="h2"
-            variant="h6"
-            sx={{ fontWeight: 700 }}
-          >
-            {title}
-          </Typography>
+          {isDesktop ? title : `${title} (${items.length})`}
+        </Typography>
+        {isDesktop && (
           <Chip
             size="small"
             label={items.length}
           />
-        </Stack>
-      ) : (
-        <Typography
-          component="h2"
-          variant="subtitle1"
-          sx={{ fontWeight: 700 }}
-        >
-          {title} ({items.length})
-        </Typography>
-      )}
+        )}
+        {action && <Box sx={{ ml: 'auto' }}>{action}</Box>}
+      </Stack>
 
       {header}
 
