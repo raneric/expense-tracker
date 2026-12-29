@@ -133,6 +133,45 @@ describe('Grocery', () => {
     });
   });
 
+  it('adds an unplanned item straight to the cart', async () => {
+    const user = userEvent.setup();
+    renderWith([milk]);
+
+    await user.click(screen.getByRole('button', { name: 'Add to cart' }));
+    const dialog = screen.getByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Unit price'), '900');
+    expect(within(dialog).getByRole('button', { name: 'Save' })).toBeDisabled();
+    await user.type(within(dialog).getByLabelText('Item'), 'Bread');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(mocks.repository.createOne).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Bread',
+        isChecked: true,
+        quantity: 1,
+        unitPrice: 900,
+      })
+    );
+  });
+
+  it('checks the listed item when it is added to the cart by name', async () => {
+    const user = userEvent.setup();
+    renderWith([milk]);
+
+    await user.click(screen.getByRole('button', { name: 'Add to cart' }));
+    const dialog = screen.getByRole('dialog');
+    await user.type(within(dialog).getByLabelText('Item'), 'milk');
+    await user.type(within(dialog).getByLabelText('Unit price'), '1500');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    expect(mocks.repository.createOne).not.toHaveBeenCalled();
+    expect(mocks.repository.updateOne).toHaveBeenCalledWith({
+      ...milk,
+      isChecked: true,
+      unitPrice: 1500,
+    });
+  });
+
   it('unchecks and removes items', async () => {
     const user = userEvent.setup();
     renderWith([milk, rice]);
@@ -190,7 +229,24 @@ describe('Grocery', () => {
     expect(mocks.load).not.toHaveBeenCalled();
   });
 
-  it('disables Finish while nothing is checked', () => {
+  it('shows the cart above the list on phones, with Finish once it has items', () => {
+    const { unmount } = renderWith([milk, rice]);
+    expect(
+      screen
+        .getAllByRole('region')
+        .map((region) => region.getAttribute('aria-label'))
+    ).toEqual(['In the cart', 'To buy']);
+    expect(screen.getByRole('button', { name: 'Finish' })).toBeEnabled();
+    unmount();
+
+    renderWith([milk]);
+    expect(
+      screen.queryByRole('button', { name: 'Finish' })
+    ).not.toBeInTheDocument();
+  });
+
+  it('disables Finish on desktop while nothing is checked', () => {
+    mocks.isDesktop = true;
     renderWith([milk]);
     expect(screen.getByRole('button', { name: 'Finish' })).toBeDisabled();
   });

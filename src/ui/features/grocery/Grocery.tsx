@@ -1,10 +1,9 @@
-import { ShoppingCart } from '@mui/icons-material';
+import { AddShoppingCart, ShoppingCart } from '@mui/icons-material';
 import { Alert, Box, Button, Skeleton, Stack } from '@mui/material';
 import { useState } from 'react';
 import useGroceryList from '../../../hooks/useGroceryList';
 import { useResponsive } from '../../../hooks/useResponsive';
 import type { GroceryItem, GroceryPurchase } from '../../../type/AppType';
-import { toLocalMgCurrency } from '../../../utils/formatterUtilities';
 import { getItemsTotal } from '../../../utils/groceryUtilities';
 import {
   SectionTitle,
@@ -20,7 +19,7 @@ import GroceryItems from './components/List/GroceryItems';
 /**
  * Grocery list page: items to buy, checked off with a quantity and a unit
  * price, then turned into one withdrawal at the end of the trip. Desktop shows
- * the list and the cart side by side, smaller screens stack them.
+ * the list and the cart side by side, smaller screens put the cart on top.
  */
 export default function Grocery() {
   const { isDesktop } = useResponsive();
@@ -30,6 +29,7 @@ export default function Grocery() {
     errorMessage,
     reasons,
     addItem,
+    addToCart,
     checkItem,
     uncheckItem,
     removeItem,
@@ -38,28 +38,74 @@ export default function Grocery() {
   } = useGroceryList();
 
   const [itemToPrice, setItemToPrice] = useState<GroceryItem | null>(null);
+  const [isAddToCartOpen, setIsAddToCartOpen] = useState(false);
   const [isFinishOpen, setIsFinishOpen] = useState(false);
 
   const toBuy = items.filter((item) => !item.isChecked);
   const inCart = items.filter((item) => item.isChecked);
-  const cartTotal = getItemsTotal(inCart);
   const isCartEmpty = inCart.length === 0;
-
-  const openFinish = () => setIsFinishOpen(true);
 
   const handlePurchase = (purchase: GroceryPurchase) => {
     if (itemToPrice) checkItem(itemToPrice, purchase);
     setItemToPrice(null);
   };
 
+  const handleAddToCart = (purchase: GroceryPurchase, name: string) => {
+    addToCart(name, purchase);
+    setIsAddToCartOpen(false);
+  };
+
   const handleFinish = async (location: string) => {
     if (await finish(inCart, location)) setIsFinishOpen(false);
   };
 
-  const addItemForm = (
-    <AddItemForm
-      suggestions={reasons}
-      onAdd={addItem}
+  const toBuyCard = (
+    <GroceryItems
+      title="To buy"
+      items={toBuy}
+      emptyText="Nothing left to buy."
+      onToggle={setItemToPrice}
+      onRemove={removeItem}
+      header={
+        <Box sx={{ my: 1.5 }}>
+          <AddItemForm
+            suggestions={reasons}
+            onAdd={addItem}
+          />
+        </Box>
+      }
+    />
+  );
+
+  const cartCard = (
+    <GroceryItems
+      title="In the cart"
+      items={inCart}
+      emptyText="Check an item to add it here with its price."
+      onToggle={uncheckItem}
+      onEdit={setItemToPrice}
+      action={
+        <Button
+          size="small"
+          variant="outlined"
+          startIcon={<AddShoppingCart />}
+          onClick={() => setIsAddToCartOpen(true)}
+          // The primary color is too light for text on white
+          sx={{ color: 'text.primary', whiteSpace: 'nowrap' }}
+        >
+          Add to cart
+        </Button>
+      }
+      footer={
+        // An empty cart stays small on phones, where it sits above the list
+        (isDesktop || !isCartEmpty) && (
+          <CartSummary
+            total={getItemsTotal(inCart)}
+            isEmpty={isCartEmpty}
+            onFinish={() => setIsFinishOpen(true)}
+          />
+        )
+      }
     />
   );
 
@@ -80,8 +126,6 @@ export default function Grocery() {
         </Alert>
       ) : (
         <>
-          {!isDesktop && addItemForm}
-
           {isLoading ? (
             <Skeleton
               variant="rounded"
@@ -103,41 +147,16 @@ export default function Grocery() {
                 alignSelf: 'center',
               }}
             >
-              <GroceryItems
-                title="To buy"
-                items={toBuy}
-                emptyText="Nothing left to buy."
-                onToggle={setItemToPrice}
-                onRemove={removeItem}
-                header={isDesktop && <Box sx={{ mb: 1.5 }}>{addItemForm}</Box>}
-              />
-              <GroceryItems
-                title="In the cart"
-                items={inCart}
-                emptyText="Check an item to add it here with its price."
-                onToggle={uncheckItem}
-                onEdit={setItemToPrice}
-                footer={
-                  isDesktop && (
-                    <CartSummary
-                      total={cartTotal}
-                      isEmpty={isCartEmpty}
-                      onFinish={openFinish}
-                    />
-                  )
-                }
-              />
-              {!isDesktop && (
-                <Button
-                  variant="contained"
-                  size="large"
-                  disabled={isCartEmpty}
-                  onClick={openFinish}
-                >
-                  {isCartEmpty
-                    ? 'Finish'
-                    : `Finish · ${toLocalMgCurrency(cartTotal)}`}
-                </Button>
+              {isDesktop ? (
+                <>
+                  {toBuyCard}
+                  {cartCard}
+                </>
+              ) : (
+                <>
+                  {cartCard}
+                  {toBuyCard}
+                </>
               )}
             </Box>
           )}
@@ -150,6 +169,14 @@ export default function Grocery() {
           item={itemToPrice}
           onClose={() => setItemToPrice(null)}
           onSubmit={handlePurchase}
+        />
+      )}
+
+      {isAddToCartOpen && (
+        <PurchaseDialog
+          suggestions={reasons}
+          onClose={() => setIsAddToCartOpen(false)}
+          onSubmit={handleAddToCart}
         />
       )}
 
