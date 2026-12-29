@@ -12,6 +12,7 @@ on:
     paths-ignore:
       - 'android/**'
       - '.github/workflows/android.yml'
+      - '.github/workflows/android-release.yml'
 
 jobs:
   check-dependencies-vulnerability:

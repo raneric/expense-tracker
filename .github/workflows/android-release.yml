@@ -1,0 +1,96 @@
+name: android-release
+
+run-name: Release the Android app
+
+# Run it by hand from the Actions tab. This repository is public, so the APK is
+# sent through Firebase App Distribution and never saved as a workflow artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24
+
+      # No cache here: pull requests could read what this job saves.
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v5
+        with:
+          cache-disabled: true
+
+      - name: Test
+        run: |
+          cp app/google-services.placeholder.json app/google-services.json
+          ./gradlew lintDebug testDebugUnitTest
+
+      - name: Add the signing key and Firebase config
+        env:
+          GOOGLE_SERVICES: ${{ secrets.ANDROID_GOOGLE_SERVICES }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          for name in GOOGLE_SERVICES KEYSTORE_BASE64 KEYSTORE_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::The repository secret ANDROID_$name is missing. See android/README.md."
+              exit 1
+            fi
+          done
+          printf '%s' "$GOOGLE_SERVICES" > app/google-services.json
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > release.jks
+          {
+            echo "storeFile=release.jks"
+            echo "storePassword=${KEYSTORE_PASSWORD//\\/\\\\}"
+            echo "keyAlias=expense-tracker"
+          } > keystore.properties
+
+      - name: Build the signed APK
+        run: ./gradlew assembleRelease
+
+      - name: Check the signature
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$apksigner" verify app/build/outputs/apk/release/app-release.apk
+
+      - name: Send it to the testers
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          TESTERS: ${{ secrets.ANDROID_TESTERS }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/service-account.json
+        run: |
+          printf '%s' "$SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS"
+          app_id=$(jq -r '.client[].client_info
+            | select(.android_client_info.package_name == "com.app.expensetracker")
+            | .mobilesdk_app_id' app/google-services.json)
+          npx --yes firebase-tools@16.0.1 appdistribution:distribute \
+            app/build/outputs/apk/release/app-release.apk \
+            --app "$app_id" \
+            --testers "$TESTERS" \
+            --release-notes "$(git log -1 --format=%s)"
+
+      - name: Remove the secrets
+        if: always()
+        run: rm -f release.jks keystore.properties app/google-services.json "$RUNNER_TEMP/service-account.json"
