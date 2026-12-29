@@ -2,7 +2,7 @@ package com.app.expensetracker.data
 
 import com.app.expensetracker.at
 import com.app.expensetracker.data.withdrawals.toMap
-import com.app.expensetracker.data.withdrawals.toTimestamp
+import com.app.expensetracker.data.firestore.toTimestamp
 import com.app.expensetracker.data.withdrawals.withdrawalFromMap
 import com.app.expensetracker.model.WithdrawalDetail
 import com.app.expensetracker.withdrawal

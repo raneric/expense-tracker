@@ -1,4 +1,4 @@
-package com.app.expensetracker.ui.withdrawals
+package com.app.expensetracker.ui.common
 
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,9 +26,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.app.expensetracker.R
 import com.app.expensetracker.model.Period
-import com.app.expensetracker.ui.common.formatShortDay
-import com.app.expensetracker.ui.common.toLocalDate
-import com.app.expensetracker.ui.common.toPickerMillis
 
 @Composable
 fun PeriodChips(period: Period, onPeriodChange: (Period) -> Unit, modifier: Modifier = Modifier) {

@@ -9,6 +9,12 @@ interface AuthRepository {
     /** @throws AuthException when the sign-in is refused or can't reach the server. */
     suspend fun signIn(email: String, password: String)
 
+    /**
+     * Checks the signed-in user's password again.
+     * @throws AuthException when it's wrong or the server can't be reached.
+     */
+    suspend fun reauthenticate(password: String)
+
     /** @throws AuthException when the request is refused or can't reach the server. */
     suspend fun sendPasswordReset(email: String)
 

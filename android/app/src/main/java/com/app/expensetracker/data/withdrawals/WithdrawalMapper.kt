@@ -1,10 +1,9 @@
 package com.app.expensetracker.data.withdrawals
 
+import com.app.expensetracker.data.firestore.toTimestamp
 import com.app.expensetracker.model.Withdrawal
 import com.app.expensetracker.model.WithdrawalDetail
 import com.google.firebase.Timestamp
-import java.time.Instant
-import java.util.Date
 
 /**
  * Reads a document written by either app. Old ones can lack `details` or
@@ -40,5 +39,3 @@ internal fun Withdrawal.toMap(): Map<String, Any> = mapOf(
     "comments" to comments,
     "details" to details.map { mapOf("reason" to it.reason, "price" to it.price) },
 )
-
-internal fun Instant.toTimestamp() = Timestamp(Date.from(this))

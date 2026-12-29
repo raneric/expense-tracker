@@ -54,7 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.app.expensetracker.R
-import com.app.expensetracker.data.auth.AuthFailure
+import com.app.expensetracker.ui.common.authFailureText
 import com.app.expensetracker.ui.theme.ExpenseTrackerTheme
 import com.app.expensetracker.ui.theme.Tint600
 import com.app.expensetracker.ui.theme.Tint900
@@ -227,16 +227,7 @@ private fun emailErrorText(error: EmailError): String = stringResource(
 @Composable
 private fun messageText(message: LoginMessage): String = when (message) {
     is LoginMessage.ResetSent -> stringResource(R.string.login_reset_sent, message.email)
-    is LoginMessage.Failed -> when (message.failure) {
-        AuthFailure.WrongCredentials -> stringResource(R.string.error_wrong_credentials)
-        AuthFailure.InvalidEmail -> stringResource(R.string.login_email_invalid)
-        AuthFailure.UserDisabled -> stringResource(R.string.error_user_disabled)
-        AuthFailure.TooManyRequests -> stringResource(R.string.error_too_many_requests)
-        AuthFailure.Network -> stringResource(R.string.error_network)
-        AuthFailure.Unknown -> message.code
-            ?.let { stringResource(R.string.error_unknown_with_code, it) }
-            ?: stringResource(R.string.error_unknown)
-    }
+    is LoginMessage.Failed -> authFailureText(message.failure, message.code)
 }
 
 @Preview

@@ -11,7 +11,7 @@ plugins {
 
 // Raise this for every release. Android only installs an update over an older
 // app when the version code is not lower, so the code is worked out from it.
-val appVersion = "0.3.0"
+val appVersion = "0.4.0"
 val appVersionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
     major * 10_000 + minor * 100 + patch
 }
@@ -100,6 +100,8 @@ dependencies {
     implementation(libs.androidx.navigation3.runtime)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.kotlinx.serialization.core)
+
+    implementation(libs.vico.compose)
 
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.viewmodel.compose)

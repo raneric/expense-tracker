@@ -14,6 +14,7 @@ lifecycle = "2.11.1"
 navigation3 = "1.2.2"
 serialization = "1.13.0"
 splashscreen = "1.2.0"
+vico = "3.4.0"
 junit = "4.13.2"
 robolectric = "4.18.1"
 
@@ -41,6 +42,7 @@ junit = { module = "junit:junit", version.ref = "junit" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
+vico-compose = { module = "com.patrykandpatrick.vico:compose", version.ref = "vico" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 
 [plugins]

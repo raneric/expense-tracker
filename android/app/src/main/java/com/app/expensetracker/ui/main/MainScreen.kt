@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.app.expensetracker.ui.dashboard.DashboardRoute
 import com.app.expensetracker.ui.editor.EditorRoute
 import com.app.expensetracker.ui.withdrawals.WithdrawalsRoute
 import kotlinx.serialization.Serializable
@@ -43,12 +44,16 @@ fun MainScreen(onSignOut: () -> Unit) {
         ),
         entryProvider = entryProvider {
             entry<Home> {
-                HomeScreen(onSignOut) {
-                    WithdrawalsRoute(
-                        onAdd = { open(Editor(withdrawalId = null)) },
-                        onEdit = { open(Editor(it.id)) },
-                    )
-                }
+                HomeScreen(
+                    onSignOut = onSignOut,
+                    dashboard = { DashboardRoute() },
+                    withdrawals = {
+                        WithdrawalsRoute(
+                            onAdd = { open(Editor(withdrawalId = null)) },
+                            onEdit = { open(Editor(it.id)) },
+                        )
+                    },
+                )
             }
             entry<Editor> { key -> EditorRoute(key.withdrawalId, onClose = ::close) }
         },

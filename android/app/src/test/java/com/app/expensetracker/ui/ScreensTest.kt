@@ -13,8 +13,14 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import com.app.expensetracker.MADAGASCAR
+import com.app.expensetracker.at
 import com.app.expensetracker.data.auth.AuthFailure
+import com.app.expensetracker.model.Saving
 import com.app.expensetracker.model.Withdrawal
+import com.app.expensetracker.model.dashboardMetrics
+import com.app.expensetracker.ui.dashboard.DashboardScreen
+import com.app.expensetracker.ui.dashboard.DashboardUiState
 import com.app.expensetracker.ui.editor.EditorActions
 import com.app.expensetracker.ui.editor.EditorForm
 import com.app.expensetracker.ui.editor.EditorScreen
@@ -64,7 +70,7 @@ class ScreensTest {
 
     @Test
     fun `back returns to the dashboard, then leaves the app`() {
-        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = {}, withdrawals = {}) } }
+        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = {}, dashboard = {}, withdrawals = {}) } }
         tab("Dashboard").assertIsSelected()
 
         tab("Gas").performClick()
@@ -82,7 +88,7 @@ class ScreensTest {
     @Test
     fun `sign out is reachable from the top bar`() {
         var signedOut = false
-        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = { signedOut = true }, withdrawals = {}) } }
+        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = { signedOut = true }, dashboard = {}, withdrawals = {}) } }
         compose.onNodeWithContentDescription("Sign out").performClick()
         assertTrue(signedOut)
     }
@@ -142,5 +148,38 @@ class ScreensTest {
         assertFalse(closed)
         compose.onNodeWithText("Discard").performClick()
         assertTrue(closed)
+    }
+
+    private fun showDashboard(isBalanceVisible: Boolean) = compose.setContent {
+        val metrics = dashboardMetrics(
+            withdrawals = listOf(withdrawal(amount = 20_000.0)),
+            savings = listOf(Saving("s1", 50_000.0, at("2026-11-30T00:00"))),
+            salary = 100_000.0,
+            zone = MADAGASCAR,
+        )
+        ExpenseTrackerTheme {
+            DashboardScreen(DashboardUiState(metrics = metrics), isBalanceVisible, null, {}, {}, {}, {}, {})
+        }
+    }
+
+    @Test
+    fun `the balance is hidden until it is unlocked`() {
+        showDashboard(isBalanceVisible = false)
+        compose.onNodeWithText("•••••• Ar").assertIsDisplayed()
+        compose.onAllNodesWithText("130\u202F000 Ar").assertCountEquals(0)
+    }
+
+    @Test
+    fun `an unlocked balance is shown`() {
+        showDashboard(isBalanceVisible = true)
+        compose.onNodeWithText("130\u202F000 Ar").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the weekly chart reads its amounts aloud`() {
+        showDashboard(isBalanceVisible = false)
+        compose.onNodeWithContentDescription(
+            "Dec 7 – 13: 20\u202F000 Ar spent, 20\u202F000 Ar with forecast",
+        ).assertExists()
     }
 }
