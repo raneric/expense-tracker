@@ -13,6 +13,9 @@ import kotlin.math.abs
 /** Ariary with French number formatting, like the website: 12500.5 gives "12 500,5 Ar". */
 fun formatAriary(amount: Double): String = "${formatFrench(amount, maxDecimals = 2)} Ar"
 
+/** French number formatting too: 1.5 gives "1,5". */
+fun formatQuantity(quantity: Double): String = formatFrench(quantity, maxDecimals = 3)
+
 /** Short form for charts, like the website: 2500000 gives "2,5M Ar" and 1500 gives "1,5k Ar". */
 fun formatAriaryCompact(amount: Double): String = when {
     amount >= 1_000_000 -> "${formatFrench(amount / 1_000_000, maxDecimals = 1)}M Ar"

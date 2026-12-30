@@ -1,6 +1,7 @@
 package com.app.expensetracker.ui.common
 
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -32,20 +33,28 @@ fun AmountField(
     label: String,
     isError: Boolean,
     modifier: Modifier = Modifier,
+    errorText: String = stringResource(R.string.editor_amount_invalid),
+    suffix: String? = stringResource(R.string.currency_suffix),
+    /** Called by the keyboard's Done key. Without it, the key goes to the next field. */
+    onDone: (() -> Unit)? = null,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         label = { Text(label) },
-        suffix = { Text(stringResource(R.string.currency_suffix)) },
+        suffix = suffix?.let { { Text(it) } },
         isError = isError,
         supportingText = if (isError) {
-            { Text(stringResource(R.string.editor_amount_invalid)) }
+            { Text(errorText) }
         } else {
             null
         },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+        keyboardOptions = KeyboardOptions(
+            keyboardType = KeyboardType.Decimal,
+            imeAction = if (onDone == null) ImeAction.Next else ImeAction.Done,
+        ),
+        keyboardActions = KeyboardActions(onDone = onDone?.let { { it() } }),
         modifier = modifier,
     )
 }

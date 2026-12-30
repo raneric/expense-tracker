@@ -8,19 +8,24 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import com.app.expensetracker.MADAGASCAR
 import com.app.expensetracker.at
 import com.app.expensetracker.data.auth.AuthFailure
 import com.app.expensetracker.gasBottle
+import com.app.expensetracker.groceryItem
 import com.app.expensetracker.model.GasBottle
 import com.app.expensetracker.model.GasStage
+import com.app.expensetracker.model.GroceryItem
 import com.app.expensetracker.model.Profile
 import com.app.expensetracker.model.Saving
 import com.app.expensetracker.model.Withdrawal
@@ -34,6 +39,9 @@ import com.app.expensetracker.ui.editor.EditorScreen
 import com.app.expensetracker.ui.editor.EditorUiState
 import com.app.expensetracker.ui.gas.GasScreen
 import com.app.expensetracker.ui.gas.GasUiState
+import com.app.expensetracker.ui.grocery.GroceryActions
+import com.app.expensetracker.ui.grocery.GroceryScreen
+import com.app.expensetracker.ui.grocery.GroceryUiState
 import com.app.expensetracker.ui.login.LoginMessage
 import com.app.expensetracker.ui.login.LoginScreen
 import com.app.expensetracker.ui.login.LoginUiState
@@ -81,7 +89,7 @@ class ScreensTest {
 
     @Test
     fun `back returns to the dashboard, then leaves the app`() {
-        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = {}, dashboard = {}, withdrawals = {}, gas = {}, profile = {}) } }
+        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = {}, dashboard = {}, withdrawals = {}, grocery = {}, gas = {}, profile = {}) } }
         tab("Dashboard").assertIsSelected()
 
         tab("Gas").performClick()
@@ -99,7 +107,7 @@ class ScreensTest {
     @Test
     fun `sign out is reachable from the top bar`() {
         var signedOut = false
-        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = { signedOut = true }, dashboard = {}, withdrawals = {}, gas = {}, profile = {}) } }
+        compose.setContent { ExpenseTrackerTheme { HomeScreen(onSignOut = { signedOut = true }, dashboard = {}, withdrawals = {}, grocery = {}, gas = {}, profile = {}) } }
         compose.onNodeWithContentDescription("Sign out").performClick()
         assertTrue(signedOut)
     }
@@ -237,5 +245,42 @@ class ScreensTest {
     fun `an unlocked salary is shown`() {
         showProfile(isSalaryVisible = true)
         compose.onNodeWithText("1\u202F500\u202F000 Ar").assertExists()
+    }
+
+    private fun showGroceries(vararg items: GroceryItem, actions: GroceryActions = GroceryActions()) =
+        compose.setContent {
+            ExpenseTrackerTheme { GroceryScreen(GroceryUiState(items.toList()), listOf("Milk"), null, actions) }
+        }
+
+    @Test
+    fun `checking an item asks for its price, and unchecking puts it back`() {
+        val events = mutableListOf<String>()
+        showGroceries(
+            groceryItem("Bread"),
+            groceryItem("Rice", isInCart = true, quantity = 1.5, unitPrice = 3_000.0),
+            actions = GroceryActions(onPrice = { events += "price ${it.name}" }, onPutBack = { events += "back ${it.name}" }),
+        )
+        compose.onNodeWithText("1,5 × 3\u202F000 Ar", substring = true).assertExists()
+
+        compose.onNode(isToggleable() and hasText("Bread")).performClick()
+        compose.onNode(isToggleable() and hasText("Rice")).performClick()
+        assertEquals(listOf("price Bread", "back Rice"), events)
+    }
+
+    @Test
+    fun `the total and Finish only show with something in the cart`() {
+        showGroceries(groceryItem("Bread"))
+        compose.onAllNodesWithText("Finish").assertCountEquals(0)
+        compose.onNodeWithText("Check an item to add it here with its price.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a suggested item is added with one tap`() {
+        val added = mutableListOf<String>()
+        showGroceries(actions = GroceryActions(onAdd = { added += it; true }))
+        compose.onNode(hasSetTextAction()).performTextInput("mi")
+        compose.onNodeWithText("Milk").performClick()
+        assertEquals(listOf("Milk"), added)
+        compose.onNodeWithText("Milk").assertDoesNotExist()
     }
 }

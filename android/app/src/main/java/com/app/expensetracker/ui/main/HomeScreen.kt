@@ -1,5 +1,6 @@
 package com.app.expensetracker.ui.main
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -19,12 +20,13 @@ import com.app.expensetracker.R
 import com.app.expensetracker.ui.common.AppTopBar
 import com.app.expensetracker.ui.theme.ExpenseTrackerTheme
 
-/** The four tabs, with the top bar and bottom navigation around them. */
+/** The tabs, with the top bar and bottom navigation around them. */
 @Composable
 fun HomeScreen(
     onSignOut: () -> Unit,
     dashboard: @Composable () -> Unit,
     withdrawals: @Composable () -> Unit,
+    grocery: @Composable () -> Unit,
     gas: @Composable () -> Unit,
     profile: @Composable () -> Unit,
 ) {
@@ -41,7 +43,7 @@ fun HomeScreen(
     Scaffold(
         topBar = {
             AppTopBar(
-                title = stringResource(current.label),
+                title = stringResource(current.title),
                 icon = current.icon,
                 actions = {
                     IconButton(onClick = onSignOut) {
@@ -69,12 +71,13 @@ fun HomeScreen(
         NavDisplay(
             backStack = backStack,
             onBack = { backStack.removeLastOrNull() },
-            modifier = Modifier.padding(padding),
+            modifier = Modifier.padding(padding).consumeWindowInsets(padding),
             entryProvider = entryProvider {
                 entry<Tab> { tab ->
                     when (tab) {
                         Tab.Dashboard -> dashboard()
                         Tab.Withdrawals -> withdrawals()
+                        Tab.Grocery -> grocery()
                         Tab.Gas -> gas()
                         Tab.Profile -> profile()
                     }
@@ -87,5 +90,5 @@ fun HomeScreen(
 @Preview
 @Composable
 private fun HomeScreenPreview() {
-    ExpenseTrackerTheme { HomeScreen({}, {}, {}, {}, {}) }
+    ExpenseTrackerTheme { HomeScreen({}, {}, {}, {}, {}, {}) }
 }

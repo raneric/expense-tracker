@@ -11,7 +11,7 @@ plugins {
 
 // Raise this for every release. Android only installs an update over an older
 // app when the version code is not lower, so the code is worked out from it.
-val appVersion = "0.5.0"
+val appVersion = "0.6.0"
 val appVersionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
     major * 10_000 + minor * 100 + patch
 }
