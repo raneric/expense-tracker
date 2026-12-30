@@ -21,7 +21,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.app.expensetracker.R
+import com.app.expensetracker.ui.theme.ExpenseTrackerTheme
 import com.app.expensetracker.ui.theme.Tint800
 import com.app.expensetracker.ui.theme.Tint900
 
@@ -60,8 +63,20 @@ fun AppTopBar(
             actionIconContentColor = Color.White,
         ),
         modifier = Modifier.background(
-            brush = Brush.linearGradient(listOf(Tint800, Tint900)),
-            shape = RoundedCornerShape(bottomStart = 20.dp, bottomEnd = 20.dp),
+            brush = Brush.linearGradient(listOf(Tint800, Tint900))
         ),
     )
 }
+
+@Preview
+@Composable
+private fun AppTopBarPreview() {
+    ExpenseTrackerTheme {
+        AppTopBar(
+            title = "Dashboard",
+            icon = R.drawable.ic_dashboard,
+        )
+    }
+}
+
+
