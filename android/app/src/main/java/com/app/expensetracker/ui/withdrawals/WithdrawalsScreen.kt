@@ -1,17 +1,23 @@
 package com.app.expensetracker.ui.withdrawals
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -32,12 +38,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -51,7 +61,12 @@ import com.app.expensetracker.ui.common.LoadFailed
 import com.app.expensetracker.ui.common.PeriodChips
 import com.app.expensetracker.ui.common.formatAriary
 import com.app.expensetracker.ui.common.formatDay
+import com.app.expensetracker.ui.theme.ExpenseTrackerTheme
+import com.app.expensetracker.ui.theme.ForecastOnDark
 import com.app.expensetracker.ui.theme.ForecastOrange
+import com.app.expensetracker.ui.theme.Tint800
+import com.app.expensetracker.ui.theme.Tint900
+import java.time.Instant
 
 @Composable
 fun WithdrawalsRoute(
@@ -175,28 +190,111 @@ private fun WithdrawalList(
     }
 }
 
+/**
+ * A summary card that puts the money already spent first, then shows how much the
+ * forecasts add on top of it, both as a split bar and as the projected total.
+ */
 @Composable
 private fun Totals(state: WithdrawalsUiState) {
+    val spent = state.spent
+    val total = state.withForecast
+    val forecast = (total - spent).coerceAtLeast(0.0)
+
     Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+        shape = RoundedCornerShape(4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.Transparent, contentColor = Color.White),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Total(stringResource(R.string.withdrawals_spent), state.spent, Modifier.weight(1f))
-            Total(stringResource(R.string.withdrawals_with_forecast), state.withForecast, Modifier.weight(1f))
+        Column(
+            Modifier
+                .fillMaxWidth()
+                // Same gradient as the top bar, so the summary reads as part of the header.
+                .background(color= Tint800)
+                .padding(20.dp),
+        ) {
+            Text(
+                text = stringResource(R.string.withdrawals_spent),
+                style = MaterialTheme.typography.labelLarge,
+                color = Color.White.copy(alpha = 0.8f),
+            )
+            Text(
+                text = formatAriary(spent),
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+            )
+            Spacer(Modifier.height(16.dp))
+            SplitBar(spent = spent, forecast = forecast)
+            Spacer(Modifier.height(12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(8.dp)
+                        .clip(CircleShape)
+                        .background(ForecastOnDark),
+                )
+                Text(
+                    text = stringResource(R.string.withdrawals_with_forecast),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.White.copy(alpha = 0.8f),
+                    modifier = Modifier
+                        .padding(start = 8.dp)
+                        .weight(1f),
+                )
+                Text(
+                    text = formatAriary(total),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
         }
     }
 }
 
+/** Spent in white, forecasts in orange, over a faint track when there is nothing yet. */
 @Composable
-private fun Total(label: String, amount: Double, modifier: Modifier = Modifier) {
-    Column(modifier) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-        Text(
-            text = formatAriary(amount),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-        )
+private fun SplitBar(spent: Double, forecast: Double) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(8.dp)
+            .clip(CircleShape)
+            .background(Color.White.copy(alpha = 0.2f)),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        val total = spent + forecast
+        if (spent > 0) {
+            Box(
+                Modifier
+                    .weight((spent / total).toFloat())
+                    .fillMaxHeight()
+                    .background(Color.White),
+            )
+        }
+        if (forecast > 0) {
+            Box(
+                Modifier
+                    .weight((forecast / total).toFloat())
+                    .fillMaxHeight()
+                    .background(ForecastOnDark),
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun TotalsPreview() {
+    ExpenseTrackerTheme {
+        Box(Modifier.padding(16.dp)) {
+            Totals(
+                WithdrawalsUiState(
+                    withdrawals = listOf(
+                        previewWithdrawal,
+                        previewWithdrawal.copy(id = "forecast", amount = 50_000.0, isForecast = true),
+                    ),
+                ),
+            )
+        }
     }
 }
 
@@ -294,6 +392,45 @@ private fun WithdrawalCard(
                 }
             }
         }
+    }
+}
+
+private val previewWithdrawal = Withdrawal(
+    id = "preview",
+    reasons = listOf("Groceries", "Gas"),
+    date = Instant.parse("2026-12-24T10:00:00Z"),
+    amount = 125_000.0,
+    location = "Antananarivo",
+    isForecast = false,
+    comments = "Weekly shopping",
+    details = emptyList(),
+)
+
+@Preview(showBackground = true)
+@Composable
+private fun WithdrawalCardPreview() {
+    ExpenseTrackerTheme {
+        WithdrawalCard(
+            withdrawal = previewWithdrawal,
+            onEdit = {},
+            onMarkDone = {},
+            onDelete = {},
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun WithdrawalCardForecastPendingPreview() {
+    ExpenseTrackerTheme {
+        WithdrawalCard(
+            withdrawal = previewWithdrawal.copy(isForecast = true, isPending = true),
+            onEdit = {},
+            onMarkDone = {},
+            onDelete = {},
+            modifier = Modifier.padding(16.dp),
+        )
     }
 }
 

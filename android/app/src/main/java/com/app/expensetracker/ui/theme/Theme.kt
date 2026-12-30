@@ -47,5 +47,8 @@ fun ExpenseTrackerTheme(content: @Composable () -> Unit) {
 /** Marks forecasts. A darker shade of the website's warning colour, readable as text. */
 val ForecastOrange = Color(0xFFC25700)
 
+/** Marks forecasts on the dark blue gradient, where [ForecastOrange] is too dark to read. */
+val ForecastOnDark = Color(0xFFFFB74D)
+
 /** An amount that went up. */
 val TrendGreen = Color(0xFF2E7D32)
