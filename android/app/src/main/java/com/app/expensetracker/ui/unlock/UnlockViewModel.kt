@@ -17,6 +17,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** How long private amounts stay visible, in the app and on the widget. */
+val VISIBLE_FOR = 30.seconds
+
 data class UnlockUiState(
     val isUnlocked: Boolean = false,
     val isAsking: Boolean = false,
@@ -77,9 +80,5 @@ class UnlockViewModel @Inject constructor(
         _state.value = UnlockUiState(isUnlocked = true)
         delay(VISIBLE_FOR)
         _state.value = UnlockUiState()
-    }
-
-    private companion object {
-        val VISIBLE_FOR = 30.seconds
     }
 }

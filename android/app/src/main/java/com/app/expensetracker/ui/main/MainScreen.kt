@@ -1,6 +1,7 @@
 package com.app.expensetracker.ui.main
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
@@ -25,7 +26,7 @@ internal data class Editor(val withdrawalId: String?) : NavKey
 
 /** Everything behind the login: the tabs, and the screens that cover them. */
 @Composable
-fun MainScreen(onSignOut: () -> Unit) {
+fun MainScreen(onSignOut: () -> Unit, destination: Destination?, onDestinationOpened: () -> Unit) {
     val backStack = rememberNavBackStack(Home)
 
     fun open(screen: NavKey) {
@@ -35,6 +36,14 @@ fun MainScreen(onSignOut: () -> Unit) {
 
     fun close() {
         if (backStack.size > 1) backStack.removeLastOrNull()
+    }
+
+    LaunchedEffect(destination) {
+        if (destination == Destination.AddWithdrawal) {
+            // An open form stays, with what has been typed in it.
+            open(Editor(withdrawalId = null))
+            onDestinationOpened()
+        }
     }
 
     NavDisplay(
@@ -49,6 +58,9 @@ fun MainScreen(onSignOut: () -> Unit) {
             entry<Home> {
                 HomeScreen(
                     onSignOut = onSignOut,
+                    // With a form open, this waits until the form is closed.
+                    openTab = if (destination == Destination.Gas) Tab.Gas else null,
+                    onTabOpened = onDestinationOpened,
                     dashboard = { DashboardRoute() },
                     withdrawals = {
                         WithdrawalsRoute(

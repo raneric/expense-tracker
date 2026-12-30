@@ -15,6 +15,12 @@ interface GasRepository {
      */
     fun bottles(ownerId: String): Flow<List<GasBottle>>
 
+    /**
+     * The bottles as the server has them now, or the offline copy without a connection.
+     * @throws com.app.expensetracker.data.DataException when they can't be read.
+     */
+    suspend fun latestBottles(ownerId: String): List<GasBottle>
+
     /** Saves every record of the change, or none of them. */
     fun save(ownerId: String, change: GasChange)
 }

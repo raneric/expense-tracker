@@ -1,6 +1,7 @@
 package com.app.expensetracker.ui
 
 import com.app.expensetracker.FakeAuthRepository
+import com.app.expensetracker.FakeGasReminders
 import com.app.expensetracker.FakeGasRepository
 import com.app.expensetracker.MainDispatcherRule
 import com.app.expensetracker.at
@@ -32,7 +33,7 @@ class GasViewModelTest {
     )
 
     // Lazy, so that it starts after the rule has replaced the main dispatcher.
-    private val viewModel by lazy { GasViewModel(auth, gas, clockAt("2026-12-15T10:00")) }
+    private val viewModel by lazy { GasViewModel(auth, gas, FakeGasReminders(), clockAt("2026-12-15T10:00")) }
 
     @Test
     fun `logging a bottle moves the others on, each time`() = runTest {
