@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -39,6 +40,7 @@ import com.app.expensetracker.ui.editor.EditorScreen
 import com.app.expensetracker.ui.editor.EditorUiState
 import com.app.expensetracker.ui.gas.GasScreen
 import com.app.expensetracker.ui.gas.GasUiState
+import com.app.expensetracker.ui.gas.ReminderState
 import com.app.expensetracker.ui.grocery.GroceryActions
 import com.app.expensetracker.ui.grocery.GroceryScreen
 import com.app.expensetracker.ui.grocery.GroceryUiState
@@ -46,6 +48,7 @@ import com.app.expensetracker.ui.login.LoginMessage
 import com.app.expensetracker.ui.login.LoginScreen
 import com.app.expensetracker.ui.login.LoginUiState
 import com.app.expensetracker.ui.main.HomeScreen
+import com.app.expensetracker.ui.main.Tab
 import com.app.expensetracker.ui.profile.ProfileScreen
 import com.app.expensetracker.ui.profile.ProfileUiState
 import com.app.expensetracker.ui.theme.ExpenseTrackerTheme
@@ -202,9 +205,13 @@ class ScreensTest {
         ).assertExists()
     }
 
-    private fun showGas(vararg bottles: GasBottle, today: String = "2026-12-20") = compose.setContent {
+    private fun showGas(
+        vararg bottles: GasBottle,
+        today: String = "2026-12-20",
+        reminder: ReminderState = ReminderState(),
+    ) = compose.setContent {
         val status = gasStatus(bottles.toList(), at("${today}T12:00"), MADAGASCAR)
-        ExpenseTrackerTheme { GasScreen(GasUiState(status), LocalDate.parse(today), null, {}, {}, {}) }
+        ExpenseTrackerTheme { GasScreen(GasUiState(status), LocalDate.parse(today), null, reminder, {}, {}, {}) }
     }
 
     @Test
@@ -282,5 +289,32 @@ class ScreensTest {
         compose.onNodeWithText("Milk").performClick()
         assertEquals(listOf("Milk"), added)
         compose.onNodeWithText("Milk").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the gas reminder can be turned on`() {
+        var isOn: Boolean? = null
+        showGas(reminder = ReminderState(isOn = false, isBlocked = false, onChange = { isOn = it }))
+        compose.onNodeWithText("Allow notifications").assertDoesNotExist()
+        compose.onNode(isToggleable()).assertIsOff().performClick()
+        assertEquals(true, isOn)
+    }
+
+    @Test
+    fun `a blocked reminder leads to Android's settings`() {
+        var opened = false
+        showGas(reminder = ReminderState(isOn = true, isBlocked = true, onOpenSettings = { opened = true }))
+        compose.onNodeWithText("Allow notifications").performScrollTo().performClick()
+        assertTrue(opened)
+    }
+
+    @Test
+    fun `a notification can open a tab`() {
+        var opened = false
+        compose.setContent {
+            ExpenseTrackerTheme { HomeScreen({}, {}, {}, {}, {}, {}, openTab = Tab.Gas, onTabOpened = { opened = true }) }
+        }
+        tab("Gas").assertIsSelected()
+        assertTrue(opened)
     }
 }

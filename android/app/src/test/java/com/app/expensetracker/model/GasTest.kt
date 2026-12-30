@@ -51,4 +51,44 @@ class GasTest {
         assertNull(change.finished)
         assertNull(change.archived)
     }
+
+    @Test
+    fun `reminds 14 and 7 days before the forecast, once per bottle`() {
+        fun status(id: String, start: String, today: String) = gasStatus(
+            listOf(
+                gasBottle("old", "2026-10-01T00:00", GasStage.Previous, totalDays = 40),
+                gasBottle(id, start, GasStage.Current),
+            ),
+            at("${today}T09:00"),
+            MADAGASCAR,
+        )
+        // Runs out on January 10.
+        var sent: SentReminder? = null
+        fun check(day: String): Int? {
+            val due = status("b1", "2026-12-01T18:00", day).reminderDue(LocalDate.parse(day), sent)
+            sent = due ?: sent
+            return due?.daysBefore
+        }
+        assertEquals(null, check("2026-12-26"))
+        assertEquals(14, check("2026-12-27"))
+        assertEquals(null, check("2026-12-28"))
+        assertEquals(null, check("2027-01-02"))
+        assertEquals(7, check("2027-01-03"))
+        assertEquals(null, check("2027-01-04"))
+        assertEquals(null, check("2027-01-20"))
+
+        val next = status("b2", "2027-01-12T10:00", "2027-02-10")
+        assertEquals(SentReminder("b2", 14), next.reminderDue(LocalDate.of(2027, 2, 10), sent))
+        // The phone was off for a while: only the closest reminder.
+        assertEquals(SentReminder("b2", 7), next.reminderDue(LocalDate.of(2027, 2, 18), sent))
+    }
+
+    @Test
+    fun `no reminder without a forecast`() {
+        val today = LocalDate.of(2026, 12, 20)
+        val first = gasBottle("b1", "2026-11-01T00:00", GasStage.Current)
+        listOf(emptyList(), listOf(first)).forEach { bottles ->
+            assertEquals(null, gasStatus(bottles, at("2026-12-20T09:00"), MADAGASCAR).reminderDue(today, null))
+        }
+    }
 }

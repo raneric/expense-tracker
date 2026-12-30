@@ -54,6 +54,24 @@ fun gasStatus(bottles: List<GasBottle>, now: Instant, zone: ZoneId): GasStatus {
     )
 }
 
+/** A reminder that was shown for a bottle, [daysBefore] its forecast. */
+data class SentReminder(val bottleId: String, val daysBefore: Int)
+
+/**
+ * The reminder to show today, or null. Each one is for a single time per
+ * bottle, and the 14-day one is skipped once the 7-day one is due.
+ */
+fun GasStatus.reminderDue(today: LocalDate, lastSent: SentReminder?): SentReminder? {
+    val bottleId = current?.id ?: return null
+    val daysLeft = ChronoUnit.DAYS.between(today, runsOutOn ?: return null)
+    val daysBefore = REMINDER_DAYS.firstOrNull { daysLeft <= it } ?: return null
+    val wasSent = lastSent != null && lastSent.bottleId == bottleId && lastSent.daysBefore <= daysBefore
+    return if (wasSent) null else SentReminder(bottleId, daysBefore)
+}
+
+/** Smallest first. */
+private val REMINDER_DAYS = listOf(7, 14)
+
 /** The records to save together when a new bottle is started. */
 data class GasChange(
     val started: GasBottle,

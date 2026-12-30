@@ -13,6 +13,8 @@ import com.app.expensetracker.data.savings.FirestoreSavingRepository
 import com.app.expensetracker.data.savings.SavingRepository
 import com.app.expensetracker.data.withdrawals.FirestoreWithdrawalRepository
 import com.app.expensetracker.data.withdrawals.WithdrawalRepository
+import com.app.expensetracker.reminder.DailyGasReminders
+import com.app.expensetracker.reminder.GasReminders
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import dagger.Binds
@@ -49,6 +51,9 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun groceryRepository(impl: FirestoreGroceryRepository): GroceryRepository
+
+    @Binds
+    abstract fun gasReminders(impl: DailyGasReminders): GasReminders
 
     companion object {
         @Provides

@@ -88,6 +88,9 @@
     <string name="saving_validate">Validate a saving</string>
     <string name="saving_confirm">Confirm the amount</string>
 
+    <string name="widget_hidden" translatable="false">•••••• Ar</string>
+    <string name="widget_description">Your current balance, hidden until you unlock it</string>
+
     <string name="unlock_show">Show the balance</string>
     <string name="unlock_hide">Hide the balance</string>
     <string name="unlock_title">Confirm your password</string>
@@ -113,6 +116,17 @@
     <string name="gas_price">Price</string>
     <string name="gas_date_future">Can\'t be after today</string>
     <string name="gas_date_too_early">Can\'t be before %1$s, when the bottle in use was started</string>
+    <string name="gas_reminder">Reminder</string>
+    <string name="gas_reminder_explanation">Notify me 14 and 7 days before the gas should run out</string>
+    <string name="gas_reminder_blocked">Android is blocking this app\'s notifications, so you won\'t see the reminder.</string>
+    <string name="gas_reminder_settings">Allow notifications</string>
+    <string name="gas_reminder_channel">Gas reminders</string>
+    <plurals name="gas_reminder_days_left">
+        <item quantity="one">About %1$d day of gas left</item>
+        <item quantity="other">About %1$d days of gas left</item>
+    </plurals>
+    <string name="gas_reminder_any_day">The gas may run out any day now</string>
+    <string name="gas_reminder_text">Forecast to run out on %1$s</string>
     <string name="gas_calendar">Calendar</string>
     <string name="gas_calendar_today">Today</string>
     <string name="gas_calendar_start">New bottle</string>

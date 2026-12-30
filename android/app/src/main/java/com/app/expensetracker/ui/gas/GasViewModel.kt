@@ -10,6 +10,7 @@ import com.app.expensetracker.data.gas.GasRepository
 import com.app.expensetracker.model.GasStatus
 import com.app.expensetracker.model.gasStatus
 import com.app.expensetracker.model.startBottle
+import com.app.expensetracker.reminder.GasReminders
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -41,6 +42,7 @@ data class GasUiState(
 class GasViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val gasRepository: GasRepository,
+    private val reminders: GasReminders,
     private val clock: Clock,
 ) : ViewModel() {
     private val attempt = MutableStateFlow(0)
@@ -54,6 +56,9 @@ class GasViewModel @Inject constructor(
 
     /** Why the server refused a bottle that had already been shown as logged. */
     val writeFailure: StateFlow<DataFailure?> = _writeFailure.asStateFlow()
+
+    /** Whether to remind the user 14 and 7 days before the forecast. */
+    val isReminderOn: StateFlow<Boolean> = reminders.isOn
 
     val today: LocalDate get() = LocalDate.now(clock)
 
@@ -69,6 +74,8 @@ class GasViewModel @Inject constructor(
             if (error !is DataException) throw error
             emit(GasUiState(failure = error.failure))
         }
+
+    fun setReminder(on: Boolean) = reminders.setOn(on)
 
     fun retry() = attempt.update { it + 1 }
 

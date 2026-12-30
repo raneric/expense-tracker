@@ -74,6 +74,8 @@ app/src/main/java/com/app/expensetracker/
 ├── data/        # Repositories in front of Firebase
 ├── di/          # Hilt bindings
 ├── model/       # Withdrawals, savings, gas, groceries, periods and the dashboard calculations
+├── reminder/    # Daily check and notification before the gas runs out
+├── widget/      # The balance on the home screen, hidden until it's unlocked
 └── ui/
     ├── common/  # Formats and fields shared by the screens
     ├── dashboard/

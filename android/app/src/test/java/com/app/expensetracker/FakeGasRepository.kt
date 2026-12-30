@@ -13,6 +13,8 @@ class FakeGasRepository(vararg initial: GasBottle) : GasRepository {
 
     override fun bottles(ownerId: String) = stored
 
+    override suspend fun latestBottles(ownerId: String) = stored.value
+
     override fun save(ownerId: String, change: GasChange) {
         val updated = listOfNotNull(change.finished, change.archived).associateBy { it.id }
         stored.value = stored.value.map { updated[it.id] ?: it } + change.started.copy(id = "new${stored.value.size}")

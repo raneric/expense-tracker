@@ -18,7 +18,7 @@ import com.app.expensetracker.R
  * face when the phone has one set up, and otherwise by password.
  */
 @Composable
-fun rememberUnlockToggle(viewModel: UnlockViewModel): () -> Unit {
+fun rememberUnlockToggle(viewModel: UnlockViewModel, onCancelled: () -> Unit = {}): () -> Unit {
     val context = LocalContext.current
     val title = stringResource(R.string.unlock_biometric_title)
     val explanation = stringResource(R.string.unlock_explanation)
@@ -28,7 +28,7 @@ fun rememberUnlockToggle(viewModel: UnlockViewModel): () -> Unit {
         when (nextStep(result)) {
             UnlockStep.Show -> viewModel.onRecognised()
             UnlockStep.AskPassword -> viewModel.askPassword()
-            UnlockStep.Nothing -> Unit
+            UnlockStep.Nothing -> onCancelled()
         }
     }
     return {

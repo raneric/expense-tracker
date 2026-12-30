@@ -45,12 +45,14 @@ import java.time.ZoneId
 fun GasRoute(viewModel: GasViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val writeFailure by viewModel.writeFailure.collectAsStateWithLifecycle()
+    val isReminderOn by viewModel.isReminderOn.collectAsStateWithLifecycle()
     var logging by rememberSaveable { mutableStateOf(false) }
 
     GasScreen(
         state = state,
         today = viewModel.today,
         writeFailure = writeFailure,
+        reminder = rememberReminderState(isReminderOn, viewModel::setReminder),
         onLog = { logging = true },
         onRetry = viewModel::retry,
         onWriteFailureShown = viewModel::onWriteFailureShown,
@@ -75,6 +77,7 @@ fun GasScreen(
     state: GasUiState,
     today: LocalDate,
     writeFailure: DataFailure?,
+    reminder: ReminderState,
     onLog: () -> Unit,
     onRetry: () -> Unit,
     onWriteFailureShown: () -> Unit,
@@ -101,6 +104,7 @@ fun GasScreen(
                         Text(stringResource(R.string.gas_log))
                     }
                 }
+                ReminderSection(reminder)
                 Section(stringResource(R.string.gas_calendar)) { GasCalendar(state.status, today) }
             }
         }
