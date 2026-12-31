@@ -9,6 +9,7 @@ composeBom = "2026.12.00"
 firebaseBom = "35.3.0"
 activity = "1.13.1"
 biometric = "1.4.0"
+camera = "1.7.0"
 # Coil 3.7 needs Kotlin 2.5.
 coil = "3.6.3"
 coroutines = "1.11.0"
@@ -17,6 +18,7 @@ lifecycle = "2.11.1"
 navigation3 = "1.2.2"
 serialization = "1.13.0"
 splashscreen = "1.2.0"
+textRecognition = "16.0.1"
 vico = "3.4.0"
 work = "2.12.0"
 junit = "4.13.2"
@@ -25,6 +27,9 @@ robolectric = "4.18.1"
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 androidx-biometric-compose = { module = "androidx.biometric:biometric-compose", version.ref = "biometric" }
+androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camera" }
+androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "camera" }
+androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camera" }
 androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "splashscreen" }
 androidx-hilt-viewmodel-compose = { module = "androidx.hilt:hilt-lifecycle-viewmodel-compose", version.ref = "hiltCompose" }
 androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
@@ -51,6 +56,7 @@ junit = { module = "junit:junit", version.ref = "junit" }
 kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
+mlkit-text-recognition = { module = "com.google.mlkit:text-recognition", version.ref = "textRecognition" }
 vico-compose = { module = "com.patrykandpatrick.vico:compose", version.ref = "vico" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 

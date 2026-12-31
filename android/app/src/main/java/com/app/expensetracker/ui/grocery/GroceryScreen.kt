@@ -98,9 +98,10 @@ fun GroceryRoute(viewModel: GroceryViewModel = hiltViewModel()) {
             PurchaseDialog(
                 item = priced,
                 reasons = emptyList(),
-                onSave = { _, purchase ->
+                nameFor = viewModel::nameFor,
+                onSave = { _, purchase, label ->
                     pricedId = null
-                    viewModel.buy(priced, purchase)
+                    viewModel.buy(priced, purchase, label)
                 },
                 onDismiss = { pricedId = null },
             )
@@ -110,9 +111,10 @@ fun GroceryRoute(viewModel: GroceryViewModel = hiltViewModel()) {
         PurchaseDialog(
             item = null,
             reasons = reasons,
-            onSave = { name, purchase ->
+            nameFor = viewModel::nameFor,
+            onSave = { name, purchase, label ->
                 isAddingToCart = false
-                viewModel.addToCart(name, purchase)
+                viewModel.addToCart(name, purchase, label)
             },
             onDismiss = { isAddingToCart = false },
         )

@@ -2,6 +2,7 @@ package com.app.expensetracker.ui
 
 import com.app.expensetracker.FakeAuthRepository
 import com.app.expensetracker.FakeGroceryRepository
+import com.app.expensetracker.FakeLabelNames
 import com.app.expensetracker.FakeWithdrawalRepository
 import com.app.expensetracker.MainDispatcherRule
 import com.app.expensetracker.at
@@ -11,6 +12,8 @@ import com.app.expensetracker.data.auth.User
 import com.app.expensetracker.groceryItem
 import com.app.expensetracker.model.GroceryItem
 import com.app.expensetracker.model.Purchase
+import com.app.expensetracker.model.TextLine
+import com.app.expensetracker.model.readShelfLabel
 import com.app.expensetracker.ui.grocery.GroceryMessage
 import com.app.expensetracker.ui.grocery.GroceryViewModel
 import com.app.expensetracker.withdrawal
@@ -34,8 +37,10 @@ class GroceryViewModelTest {
     private val auth = FakeAuthRepository().apply { currentUser.tryEmit(user) }
     private val withdrawals = FakeWithdrawalRepository(withdrawal(reasons = listOf("Milk", "Food")))
 
+    private val labelNames = FakeLabelNames()
+
     private fun TestScope.viewModel(groceries: FakeGroceryRepository): GroceryViewModel {
-        val viewModel = GroceryViewModel(auth, groceries, withdrawals, clockAt("2026-12-29T18:00"))
+        val viewModel = GroceryViewModel(auth, groceries, withdrawals, labelNames, clockAt("2026-12-29T18:00"))
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel
@@ -135,5 +140,36 @@ class GroceryViewModelTest {
         groceries.writeFailures.emit(DataFailure.PermissionDenied)
         runCurrent()
         assertEquals(GroceryMessage.Refused(DataFailure.PermissionDenied), viewModel.message.value)
+    }
+
+    private fun label(product: String) = readShelfLabel(listOf(TextLine(product, 20f), TextLine("6 900 Ar", 60f)))
+
+    @Test
+    fun `a scanned product takes a name from the list, then from the withdrawals`() = runTest {
+        val viewModel = viewModel(FakeGroceryRepository(groceryItem("Condensed milk")))
+
+        assertEquals("Condensed milk", viewModel.nameFor(label("MILK CONDENSED 397G")))
+        assertEquals("Milk", viewModel.nameFor(label("WHOLE MILK 1L")))
+        assertEquals("Savon doux", viewModel.nameFor(label("SAVON DOUX 200G")))
+    }
+
+    @Test
+    fun `a corrected name is used for the next scan`() = runTest {
+        val groceries = FakeGroceryRepository(groceryItem("Bread"))
+        val viewModel = viewModel(groceries)
+        val soap = label("SAVON DOUX 200G")
+        val loaf = label("PAIN COMPLET 500G")
+
+        viewModel.addToCart("soap", Purchase(2.0, 6_900.0), soap)
+        // Also when the scan was only for the price of an item on the list.
+        viewModel.buy(groceries.stored.value.first(), Purchase(1.0, 6_900.0), loaf)
+        // Nothing to learn from a name that was right.
+        viewModel.addToCart("Milk", Purchase(1.0, 6_900.0), label("WHOLE MILK 1L"))
+        runCurrent()
+
+        assertEquals("soap", viewModel.nameFor(soap))
+        assertEquals("Bread", viewModel.nameFor(loaf))
+        assertEquals(2, labelNames.names.size)
+        assertEquals(listOf("Bread", "soap", "Milk"), viewModel.state.value.inCart.map { it.name })
     }
 }

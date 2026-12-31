@@ -85,6 +85,7 @@ app/src/main/java/com/app/expensetracker/
     ├── login/
     ├── main/    # Top bar, bottom tabs and navigation
     ├── profile/
+    ├── scan/    # Reads a shelf label with the camera
     ├── session/ # Signed in or signed out
     ├── theme/   # The website's colours
     ├── unlock/  # Fingerprint, face or password check before showing hidden amounts

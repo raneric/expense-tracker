@@ -151,6 +151,14 @@
     <string name="grocery_above_zero">Must be above 0</string>
     <string name="grocery_total">Total</string>
     <string name="grocery_total_of">Total: %1$s</string>
+    <string name="grocery_scan">Scan label</string>
+    <string name="grocery_scan_again">Scan again</string>
+    <string name="scan_aim">Place one label in the frame, then tap the button</string>
+    <string name="scan_reading">Reading the label…</string>
+    <string name="scan_no_price">No price found. Move closer and try again.</string>
+    <string name="scan_no_camera">The camera isn\'t available.</string>
+    <string name="scan_refused">Scanning needs the camera. You can allow it in Android\'s settings for this app.</string>
+    <string name="scan_by_measure">This price looks like one per kilo or litre. Enter the weight or volume as the quantity.</string>
     <string name="grocery_finish">Finish</string>
     <string name="grocery_finish_title">Finish shopping</string>
     <string name="grocery_store">Store (optional)</string>

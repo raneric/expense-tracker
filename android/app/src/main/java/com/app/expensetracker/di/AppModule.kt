@@ -7,6 +7,8 @@ import com.app.expensetracker.data.gas.FirestoreGasRepository
 import com.app.expensetracker.data.gas.GasRepository
 import com.app.expensetracker.data.grocery.FirestoreGroceryRepository
 import com.app.expensetracker.data.grocery.GroceryRepository
+import com.app.expensetracker.data.grocery.LabelNames
+import com.app.expensetracker.data.grocery.SavedLabelNames
 import com.app.expensetracker.data.profile.FirestoreProfileRepository
 import com.app.expensetracker.data.profile.ProfileRepository
 import com.app.expensetracker.data.savings.FirestoreSavingRepository
@@ -51,6 +53,9 @@ abstract class AppModule {
     @Binds
     @Singleton
     abstract fun groceryRepository(impl: FirestoreGroceryRepository): GroceryRepository
+
+    @Binds
+    abstract fun labelNames(impl: SavedLabelNames): LabelNames
 
     @Binds
     abstract fun gasReminders(impl: DailyGasReminders): GasReminders
