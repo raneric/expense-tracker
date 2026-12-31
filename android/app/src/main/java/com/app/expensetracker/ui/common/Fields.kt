@@ -15,13 +15,17 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import com.app.expensetracker.R
 import com.app.expensetracker.ui.theme.ForecastOrange
 import java.time.LocalDate
@@ -37,10 +41,19 @@ fun AmountField(
     suffix: String? = stringResource(R.string.currency_suffix),
     /** Called by the keyboard's Done key. Without it, the key goes to the next field. */
     onDone: (() -> Unit)? = null,
+    /** Typing then replaces the amount, instead of adding digits to it. */
+    selectOnFocus: Boolean = false,
 ) {
+    var typed by remember { mutableStateOf(TextFieldValue(value)) }
+    // The amount can also be changed from outside.
+    val field = if (typed.text == value) typed else TextFieldValue(value, TextRange(value.length))
+
     OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
+        value = field,
+        onValueChange = {
+            typed = it
+            if (it.text != value) onValueChange(it.text)
+        },
         label = { Text(label) },
         suffix = suffix?.let { { Text(it) } },
         isError = isError,
@@ -55,7 +68,9 @@ fun AmountField(
             imeAction = if (onDone == null) ImeAction.Next else ImeAction.Done,
         ),
         keyboardActions = KeyboardActions(onDone = onDone?.let { { it() } }),
-        modifier = modifier,
+        modifier = modifier.onFocusChanged {
+            if (it.isFocused && selectOnFocus) typed = field.copy(selection = TextRange(0, value.length))
+        },
     )
 }
 

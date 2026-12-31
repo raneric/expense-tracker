@@ -11,7 +11,7 @@ plugins {
 
 // Raise this for every release. Android only installs an update over an older
 // app when the version code is not lower, so the code is worked out from it.
-val appVersion = "0.7.0"
+val appVersion = "0.8.0"
 val appVersionCode = appVersion.split(".").map(String::toInt).let { (major, minor, patch) ->
     major * 10_000 + minor * 100 + patch
 }
@@ -59,6 +59,8 @@ android {
         release {
             // Without a key, as in pull request checks, the APK is left unsigned.
             signingConfig = signingConfigs.findByName("release")
+            // The text reader has a large library per processor type. Phones only use these two.
+            ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
@@ -74,6 +76,11 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+    }
+
+    // Compressed in the APK, which is downloaded and installed by hand.
+    packaging {
+        jniLibs.useLegacyPackaging = true
     }
 
     testOptions {
@@ -105,6 +112,12 @@ dependencies {
     implementation(libs.kotlinx.serialization.core)
 
     implementation(libs.vico.compose)
+
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.compose)
+    implementation(libs.androidx.camera.lifecycle)
+    // With the model inside the app, so that scanning works without signal.
+    implementation(libs.mlkit.text.recognition)
 
     implementation(libs.coil.compose)
     implementation(libs.coil.network.okhttp)

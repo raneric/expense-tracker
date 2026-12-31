@@ -7,9 +7,12 @@ import com.app.expensetracker.data.DataFailure
 import com.app.expensetracker.data.auth.AuthRepository
 import com.app.expensetracker.data.auth.User
 import com.app.expensetracker.data.grocery.GroceryRepository
+import com.app.expensetracker.data.grocery.LabelNames
 import com.app.expensetracker.data.withdrawals.WithdrawalRepository
 import com.app.expensetracker.model.GroceryItem
 import com.app.expensetracker.model.Purchase
+import com.app.expensetracker.model.ShelfLabel
+import com.app.expensetracker.model.knownName
 import com.app.expensetracker.model.normalizeItemName
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
@@ -54,6 +57,7 @@ class GroceryViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val groceryRepository: GroceryRepository,
     private val withdrawalRepository: WithdrawalRepository,
+    private val labelNames: LabelNames,
     private val clock: Clock,
 ) : ViewModel() {
     private val attempt = MutableStateFlow(0)
@@ -110,13 +114,26 @@ class GroceryViewModel @Inject constructor(
      * Adds something unplanned straight to the cart. If it was on the list
      * after all, that item is checked, so it isn't left to buy.
      */
-    fun addToCart(typedName: String, purchase: Purchase) {
+    fun addToCart(typedName: String, purchase: Purchase, label: ShelfLabel? = null) {
         val name = normalizeItemName(typedName, reasons.value)
-        if (name.isNotEmpty()) buy(findToBuy(name) ?: newItem(name), purchase)
+        if (name.isNotEmpty()) buy(findToBuy(name) ?: newItem(name), purchase, label)
     }
 
-    /** Puts an item in the cart, or corrects one that is there already. */
-    fun buy(item: GroceryItem, purchase: Purchase) = save(item.copy(isInCart = true, purchase = purchase))
+    /** Puts an item in the cart, or corrects one that is there already. [label] is the one scanned for it. */
+    fun buy(item: GroceryItem, purchase: Purchase, label: ShelfLabel? = null) {
+        if (label != null && nameFor(label) != item.name) labelNames.remember(label, item.name)
+        save(item.copy(isInCart = true, purchase = purchase))
+    }
+
+    /**
+     * What to call a scanned product: the name the user gave it last time, or
+     * else one from their list or withdrawals, so that the dashboard counts
+     * them together. The name on the label is the last choice.
+     */
+    fun nameFor(label: ShelfLabel): String? = labelNames.nameFor(label)
+        ?: label.knownName(state.value.toBuy.map { it.name })
+        ?: label.knownName(reasons.value)
+        ?: label.name
 
     fun putBack(item: GroceryItem) = save(item.copy(isInCart = false))
 
